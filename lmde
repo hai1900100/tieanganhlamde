@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Thi Vào 10 - Hải Phòng</title>
+    <!-- Nhúng thư viện TailwindCSS để tạo giao diện đẹp -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Nhúng React và ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <!-- Nhúng Babel để trình duyệt hiểu được mã JSX/React -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        /* Đảm bảo thẻ u hiển thị gạch chân rõ nét cho phần phát âm */
+        u { text-decoration: underline; text-underline-offset: 4px; font-weight: 700; color: #1e40af; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- CÁC ICON DẠNG SVG ---
+        const Play = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>;
+        const ArrowRight = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>;
+        const ArrowLeft = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>;
+        const RotateCcw = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>;
+        const CheckCircle2 = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>;
+        const XCircle = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>;
+        const Award = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>;
+        const BookOpen = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>;
+        const Lock = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>;
+        const ChevronLeft = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>;
+        const Home = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>;
+        const FileText = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></svg>;
+        const X = ({size=24, className=""}) => <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>;
+
+        // ==========================================
+        // KHAI BÁO STYLE BÔI ĐẬM CỰC MẠNH CHO TỪ VỰNG TRONG ĐOẠN VĂN
+        // ==========================================
+        const H_STY = `style="font-weight: 900; font-size: 1.15em; color: #000; background-color: #fef08a; padding: 0 6px; border-radius: 4px; text-decoration: underline; text-underline-offset: 4px; border: 2px solid #000; margin: 0 2px;"`;
+
+        // ==========================================
+        // DỮ LIỆU CÁC ĐOẠN VĂN (ĐỀ 1 - ĐỀ 10)
+        // ==========================================
+        const ANNOUNCEMENT_1 = `Join our Summer English Camp!\nAre you looking for a fun and (17) _______ way to improve your English? Come to our camp! You will have the chance to practice speaking with native teachers. Classes are held (18) _______ the morning, and outdoor activities are in the afternoon. Don't miss out (19) _______ this great opportunity!\nRegister online - Your path to fluency!`;
+        const CLOZE_1 = `Many people wonder what life will be like in the future. With the rapid development of technology, there will definitely be significant changes. Smart homes will become more (20) _______, allowing us to control everything using our voice or smartphone. In transportation, flying cars might be introduced to (21) _______ traffic jams in big cities. Furthermore, robots will play a more crucial role in our daily lives. They will do the housework, take care of the elderly, and even teach students. However, some people are (22) _______ that robots will take over human jobs. Therefore, it is important that we learn new skills to adapt (23) _______ the changing world. (24) _______ we prepare well, the future will bring us many exciting possibilities.`;
+        const READING_1 = `Space exploration has always fascinated humanity. For decades, scientists and astronauts have been sending rockets and satellites into space to learn more about the universe. One of the most significant achievements was the Apollo 11 mission in 1969, when humans first stepped on the Moon. Since then, we have launched rovers to Mars and established the International Space Station (ISS), where astronauts from different countries live and <strong ${H_STY}>conduct</strong> research.\n\nDespite these successes, exploring space is not easy. It is extremely expensive and involves high risks. Astronauts face dangerous conditions, including high radiation levels and zero gravity, which can affect <strong ${H_STY}>their</strong> health. However, the benefits are undeniable. Space technology has led to many inventions that we use daily, such as GPS, weather forecasting, and satellite television. In the future, the ultimate goal is to send humans to Mars and possibly build colonies on other planets.`;
+
+        const ANNOUNCEMENT_2 = `Join our School Volunteer Club!\nWe are looking (17) _______ enthusiastic students to join our team. We usually meet (18) _______ Fridays after school. Our activities include cleaning the park and helping the elderly. Sign up (19) _______ to make a difference in our community!`;
+        const CLOZE_2 = `Books are a great source of (20) _______. They help us (21) _______ our vocabulary and improve our memory. Reading before bed can also help you (22) _______ better. However, many teenagers nowadays prefer playing mobile games (23) _______ reading books. We should read more (24) _______ it is very beneficial for our brain development.`;
+        const READING_2 = `Ha Noi's Old Quarter was established hundreds of years ago. It consists of many narrow streets and alleys. In the past, each street sold a specific type of product, such as silk, silver, or paper. This is why the streets are named after the goods <strong ${H_STY}>they</strong> sold. Today, although many streets no longer sell their traditional goods, the architecture and lifestyle still reflect the city's rich history. Visitors can explore ancient houses, temples, and enjoy delicious local street food. The Old Quarter remains one of the most <strong ${H_STY}>attractive</strong> tourist destinations in Vietnam.`;
+
+        const ANNOUNCEMENT_3 = `Upcoming School Sports Day!\nOur annual Sports Day will take (17) _______ next Sunday. All students should wear (18) _______ sports clothes and sneakers. Please register your names for the running competition (19) _______ this Friday!`;
+        const CLOZE_3 = `Solar energy is becoming increasingly (20) _______ around the world. It is a (21) _______ source of energy because it comes from the sun and will never run out. Using solar panels can significantly (22) _______ our electricity bills. Moreover, it is environmentally friendly as it doesn't release harmful gases. (23) _______, the initial cost of installing solar panels can be quite high. (24) _______ the cost is decreasing, more families are starting to use this green energy.`;
+        const READING_3 = `Learning a second language offers numerous cognitive benefits. Studies have shown that bilingual individuals tend to have better memory and problem-solving skills compared to those who speak only one language. When you learn a new language, your brain creates new neural pathways, which keeps <strong ${H_STY}>it</strong> active and healthy. Furthermore, speaking another language opens up many career opportunities in today's globalized world. It also allows you to understand and appreciate different cultures more deeply. Overall, investing time in language learning is highly <strong ${H_STY}>rewarding</strong>.`;
+
+        const ANNOUNCEMENT_4 = `School Library New Rules!\nTo maintain a good environment, all students must (17) _______ quiet in the reading room. Please do not bring food (18) _______ the library. Books can be borrowed for a maximum of two (19) _______. Thank you for your cooperation!`;
+        const CLOZE_4 = `Maintaining a healthy lifestyle is very (20) _______. Firstly, you should eat (21) _______ fresh fruits and vegetables instead of fast food. Secondly, regular exercise is essential. It helps you stay fit and reduces the risk of heart (22) _______. Additionally, getting enough sleep is crucial for your body to recover. Some people stay up late, (23) _______ makes them tired the next day. If you adopt healthy habits early, you (24) _______ live a longer and happier life.`;
+        const READING_4 = `Bat Trang is a traditional porcelain and pottery village with a history of seven centuries. It is located in an area rich in clay, which is <strong ${H_STY}>perfect</strong> for making fine ceramics. In the past, pottery was made entirely by hand, and craftsmen had to rely on coal kilns. Today, <strong ${H_STY}>they</strong> use modern gas kilns, which helps protect the environment and improves product quality. Visitors to Bat Trang can not only buy beautiful ceramic items but also try making their own pottery products under the guidance of local artisans.`;
+
+        const ANNOUNCEMENT_5 = `Spring Music Festival Tickets!\nLet's celebrate the new season at our annual (17) _______! The festival starts (18) _______ 6 PM this Saturday at the central park. Buy your tickets (19) _______ advance to get a 20% discount. See you there!`;
+        const CLOZE_5 = `Global warming is one of the most serious (20) _______ facing our planet today. It is mainly caused by the increase of greenhouse gases like carbon dioxide in the atmosphere. This causes the Earth's temperature to (21) _______, leading to melting ice caps and rising sea levels. Extreme weather events are also becoming more (22) _______. To tackle this problem, we need to reduce carbon emissions by using public transport and planting (23) _______ trees. Everyone must act together (24) _______ save our planet.`;
+        const READING_5 = `The invention of the Internet has revolutionized the modern world. Before the Internet, communicating over long distances was slow and expensive, relying mostly on mail and landline telephones. Today, the Internet connects billions of people instantly through emails, social media, and video calls. <strong ${H_STY}>It</strong> has also transformed how we access information; virtually any knowledge is just a few clicks away. However, the Internet also brings challenges, such as cyberbullying and fake news. It is <strong ${H_STY}>vital</strong> for users to browse safely and critically evaluate the information they find online.`;
+
+        const ANNOUNCEMENT_6 = `Welcome to the Annual Book Fair!\nWe have a wide (17) _______ of books for all ages. The fair will be held (18) _______ the school hall this weekend. Come and find your favorite books at a (19) _______ price!`;
+        const CLOZE_6 = `Team sports are very (20) _______ for teenagers. Playing sports helps students (21) _______ physical strength and stamina. Moreover, it teaches them how to work with others to achieve a common goal. Many teenagers (22) _______ play team sports are better at problem-solving. (23) _______, playing sports also reduces stress after school. Therefore, schools should encourage students to (24) _______ in physical activities.`;
+        const READING_6 = `Chocolate is one of the most popular sweets in the world, but its history is quite <strong ${H_STY}>fascinating</strong>. The cacao tree, which produces the beans used to make chocolate, is native to Central and South America. Ancient civilizations like the Mayans and Aztecs consumed chocolate as a bitter drink, not as a sweet treat. <strong ${H_STY}>They</strong> even used cacao beans as currency. It wasn't until the 16th century, when explorers brought cacao back to Europe, that sugar was added to make it sweet. Today, chocolate is enjoyed globally, and producing it has become a multi-billion dollar industry.`;
+
+        const ANNOUNCEMENT_7 = `Join our English Speaking Contest!\nAre you (17) _______ in improving your speaking skills? Don't miss this event! It will take place (18) _______ November 15th. Please send your registration form (19) _______ next Monday.`;
+        const CLOZE_7 = `Artificial Intelligence (AI) is transforming our world. It is now (20) _______ in many areas, from healthcare to education. For example, AI can help doctors (21) _______ diseases more accurately. In education, it provides personalized learning experiences for students. (22) _______, some people fear that AI might replace human workers. It is true that some jobs will disappear, but new ones will be (23) _______. We need to learn how to work alongside AI (24) _______ a better future.`;
+        const READING_7 = `Sleep is <strong ${H_STY}>vital</strong> for our health and well-being. Getting enough sleep helps our body recover and our brain process information. Teenagers, in particular, need about 8 to 10 hours of sleep per night. Lack of sleep can lead to serious problems. <strong ${H_STY}>It</strong> affects concentration, making it difficult to learn at school. Furthermore, chronic sleep deprivation increases the risk of heart disease and obesity. To get a good night's sleep, it is recommended to avoid using electronic devices at least an hour before bedtime and to keep a regular sleep schedule.`;
+
+        const ANNOUNCEMENT_8 = `School Talent Show Auditions!\nWe are looking (17) _______ talented singers, dancers, and magicians. Auditions will be (18) _______ in the music room. Please sign up (19) _______ the school website.`;
+        const CLOZE_8 = `Water pollution is a serious (20) _______ in many developing countries. It is primarily caused by industrial waste and untreated sewage being dumped directly (21) _______ rivers and oceans. This (22) _______ aquatic life and makes water unsafe for human consumption. Many fish species are dying out. (23) _______, local governments are implementing stricter laws to punish factories that pollute the water. Everyone must take action (24) _______ protect our water resources.`;
+        const READING_8 = `Ha Long Bay, located in northern Vietnam, is a UNESCO World Heritage site known for its emerald waters and thousands of <strong ${H_STY}>towering</strong> limestone islands. The islands are topped with rainforests and have fascinating caves waiting to be explored. Legend says that <strong ${H_STY}>they</strong> were created by dragons sent by the gods to protect Vietnam from invaders. Today, Ha Long Bay is one of the most popular tourist destinations in the country. Visitors can take boat cruises to admire the scenery, go kayaking, or visit floating fishing villages where locals have lived for generations.`;
+
+        const ANNOUNCEMENT_9 = `Science Club Weekly Meeting!\nOur next meeting will focus (17) _______ renewable energy. We will have a guest speaker (18) _______ is an expert in solar power. Don't forget to bring your notebook (19) _______ take notes.`;
+        const CLOZE_9 = `The invention of the telephone in 1876 by Alexander Graham Bell changed the world. Before the telephone, people had to rely (20) _______ letters and telegraphs, which were slow. The telephone (21) _______ people to communicate instantly over long distances. Over the years, telephone technology has evolved significantly. (22) _______ the first phones were large and connected by wires, today we have mobile phones. Smartphones now offer many (23) _______ besides calling, such as browsing the internet and taking photos. The telephone remains one of the most important (24) _______ in history.`;
+        const READING_9 = `Living in a city has both advantages and disadvantages. On the positive side, cities offer better job opportunities, advanced healthcare, and numerous entertainment options like cinemas and museums. Public transportation is usually convenient, making it easy to get around. However, city life can also be stressful. The cost of living is often high, and housing can be expensive. Furthermore, big cities suffer from traffic congestion and air pollution, which can negatively impact <strong ${H_STY}>their</strong> health. Despite these challenges, many people still prefer the <strong ${H_STY}>dynamic</strong> lifestyle that cities provide.`;
+
+        const ANNOUNCEMENT_10 = `Charity Bake Sale!\nWe are organizing a bake sale to raise funds (17) _______ the local orphanage. The event will happen (18) _______ Sunday morning. Please invite your friends and family (19) _______ join us for some delicious treats.`;
+        const CLOZE_10 = `Learning to play a musical instrument offers numerous (20) _______. First, it improves cognitive skills and memory. When you read sheet music and coordinate your hands, your brain is actively working. Second, playing music can be a great way to (21) _______ stress. Many people find that listening to or playing their favorite songs helps them unwind after a long day. (22) _______, it teaches discipline and patience, as mastering an instrument requires regular practice. (23) _______ you are young or old, it is never too late to (24) _______ up a musical instrument.`;
+        const READING_10 = `The Great Wall of China is one of the most <strong ${H_STY}>remarkable</strong> architectural feats in human history. It stretches over 13,000 miles across northern China. The wall was originally built to protect the Chinese Empire from nomadic invasions from the north. Construction began in the 7th century BC and continued for centuries under various dynasties, with the most famous sections built during the Ming Dynasty. The wall is not a single continuous line, but rather a series of walls and fortifications. Today, <strong ${H_STY}>it</strong> is a major tourist attraction, drawing millions of visitors each year who come to marvel at its scale and history.`;
+
+        // ==========================================
+        // DỮ LIỆU 10 ĐỀ THI (CHUẨN ĐỊNH DẠNG CÂU HỎI VÀ ĐÁP ÁN)
+        // ==========================================
+        const TEST_1_DATA = [
+            { id: 1, question: "Choose the word whose underlined part is pronounced differently:\nA. work<u>ed</u> B. stopp<u>ed</u> C. forc<u>ed</u> D. want<u>ed</u>", options: ["A. work<u>ed</u>", "B. stopp<u>ed</u>", "C. forc<u>ed</u>", "D. want<u>ed</u>"], correctIndex: 3, explanation: "Đuôi -ed trong 'wanted' đọc là /ɪd/, còn lại đọc là /t/." },
+            { id: 2, question: "Choose the word whose underlined part is pronounced differently:\nA. cl<u>i</u>mate B. div<u>i</u>de C. h<u>i</u>dden D. prov<u>i</u>de", options: ["A. cl<u>i</u>mate", "B. div<u>i</u>de", "C. h<u>i</u>dden", "D. prov<u>i</u>de"], correctIndex: 2, explanation: "Chữ 'i' trong 'hidden' đọc là /ɪ/, còn lại đọc là /aɪ/." },
+            { id: 3, question: "Choose the correct answer:\nRemember to _______ your shoes before entering the house.", options: ["A. look after", "B. take off", "C. turn on", "D. put off"], correctIndex: 1, explanation: "take off: cởi ra (giày, quần áo)." },
+            { id: 4, question: "Choose the correct answer:\nShe _______ as an English teacher since she graduated from university.", options: ["A. works", "B. is working", "C. has worked", "D. worked"], correctIndex: 2, explanation: "Dấu hiệu 'since' dùng thì Hiện tại hoàn thành (has worked)." },
+            { id: 5, question: "Choose the correct answer:\nHe asked the instructor _______ to use the new software.", options: ["A. how", "B. what", "C. why", "D. when"], correctIndex: 0, explanation: "how to use: cách sử dụng." },
+            { id: 6, question: "Choose the correct answer:\n_______ you study, _______ your results will be.", options: ["A. The hard / the good", "B. The harder / the better", "C. More hard / more good", "D. Harder / better"], correctIndex: 1, explanation: "So sánh kép: The + so sánh hơn..., the + so sánh hơn..." },
+            { id: 7, question: "Choose the correct answer:\nThe local people in this village are very _______; they always welcome visitors warmly.", options: ["A. hospitable", "B. hostile", "C. dangerous", "D. modern"], correctIndex: 0, explanation: "hospitable: hiếu khách." },
+            { id: 8, question: "Choose the correct answer:\nIf I _______ enough money, I would buy a new laptop for my online classes.", options: ["A. have", "B. had", "C. will have", "D. have had"], correctIndex: 1, explanation: "Câu điều kiện loại 2 (would buy), vế If chia quá khứ đơn (had)." },
+            { id: 9, question: "Choose the correct answer:\nThe new bridge _______ by the end of next year to reduce traffic congestion.", options: ["A. builds", "B. built", "C. is building", "D. will be built"], correctIndex: 3, explanation: "Bị động tương lai đơn: will be + V3/ed." },
+            { id: 10, question: "Choose the correct answer:\nWe are looking forward _______ seeing you again at the upcoming festival.", options: ["A. to", "B. at", "C. on", "D. in"], correctIndex: 0, explanation: "look forward to + V-ing: mong đợi điều gì." },
+            { id: 11, question: "Choose the correct answer:\nDo you mind _______ me a hand with these heavy boxes?", options: ["A. give", "B. giving", "C. to give", "D. given"], correctIndex: 1, explanation: "Do you mind + V-ing: Bạn có phiền làm gì không." },
+            { id: 12, question: "Choose the correct answer:\nShe made a great _______ to the success of the environmental campaign.", options: ["A. decision", "B. arrangement", "C. contribution", "D. invention"], correctIndex: 2, explanation: "make a contribution to: đóng góp vào." },
+            { id: 13, question: "Choose the correct answer:\nWe didn't go out _______ the bad weather.", options: ["A. because", "B. because of", "C. although", "D. despite"], correctIndex: 1, explanation: "because of + cụm danh từ (the bad weather)." },
+            { id: 14, question: "Choose the correct answer:\nThe man _______ you met yesterday is my uncle.", options: ["A. who", "B. whom", "C. which", "D. whose"], correctIndex: 1, explanation: "whom thay thế cho người làm tân ngữ (người mà bạn gặp)." },
+            { id: 15, question: "Choose the best arrangement of utterances:\na. First, we need to reduce plastic use.\nb. Dear students, I am writing to share some ways to protect our environment.\nc. Finally, let's plant more trees.\nd. Best regards, Mr. John.\ne. Second, recycling is also a good idea.", options: ["A. b-a-e-c-d", "B. b-e-a-c-d", "C. a-b-e-c-d", "D. b-a-c-e-d"], correctIndex: 0, explanation: "Thứ tự thư: Lời chào (b) -> Ý 1 (a) -> Ý 2 (e) -> Ý cuối (c) -> Kết thư (d)." },
+            { id: 16, question: "Choose the best arrangement of utterances:\na. Yes, please. I'd like a chicken sandwich.\nb. Hello! Are you ready to order?\nc. Would you like anything to drink?\nd. Just a glass of water, thanks.", options: ["A. b-a-c-d", "B. a-b-c-d", "C. b-c-a-d", "D. b-a-d-c"], correctIndex: 0, explanation: "Hỏi món (b) -> Gọi món (a) -> Hỏi nước (c) -> Gọi nước (d)." },
+            { id: 17, passage: ANNOUNCEMENT_1, question: "Read the announcement and choose the correct option for (17):", options: ["A. effect", "B. effective", "C. effectively", "D. effectiveness"], correctIndex: 1, explanation: "Cần tính từ (effective) bổ nghĩa cho danh từ 'way'." },
+            { id: 18, passage: ANNOUNCEMENT_1, question: "Choose the correct option for (18):", options: ["A. on", "B. in", "C. at", "D. for"], correctIndex: 1, explanation: "Giới từ chỉ các buổi trong ngày: in the morning." },
+            { id: 19, passage: ANNOUNCEMENT_1, question: "Choose the correct option for (19):", options: ["A. in", "B. on", "C. to", "D. for"], correctIndex: 1, explanation: "miss out on: bỏ lỡ (cơ hội)." },
+            { id: 20, passage: CLOZE_1, question: "Read the text and choose the correct word for (20):", options: ["A. popular", "B. popularly", "C. popularity", "D. popularize"], correctIndex: 0, explanation: "Sau 'become' cần tính từ (popular)." },
+            { id: 21, passage: CLOZE_1, question: "Choose the correct word for (21):", options: ["A. reduce", "B. increase", "C. create", "D. solve"], correctIndex: 0, explanation: "reduce traffic jams: giảm ùn tắc giao thông." },
+            { id: 22, passage: CLOZE_1, question: "Choose the correct word for (22):", options: ["A. worried", "B. interested", "C. excited", "D. keen"], correctIndex: 0, explanation: "worried: lo lắng (vì robot lấy mất việc làm)." },
+            { id: 23, passage: CLOZE_1, question: "Choose the correct word for (23):", options: ["A. for", "B. to", "C. with", "D. in"], correctIndex: 1, explanation: "adapt to: thích nghi với." },
+            { id: 24, passage: CLOZE_1, question: "Choose the correct word for (24):", options: ["A. Unless", "B. If", "C. Although", "D. Because"], correctIndex: 1, explanation: "Câu điều kiện loại 1 dùng 'If' (Nếu chuẩn bị tốt...)." },
+            { id: 25, passage: READING_1, question: "What is the main idea of the passage?", options: ["A. The history and future of space exploration.", "B. How to build a space station.", "C. The dangers of zero gravity.", "D. Why Apollo 11 was successful."], correctIndex: 0, explanation: "Bài đọc tóm tắt lịch sử, khó khăn và mục tiêu tương lai của việc khám phá vũ trụ." },
+            { id: 26, passage: READING_1, question: "According to paragraph 1, what did the Apollo 11 mission achieve?", options: ["A. It launched the first rover to Mars.", "B. It built the ISS.", "C. It allowed humans to first step on the Moon.", "D. It discovered a new planet."], correctIndex: 2, explanation: "Chi tiết trong bài: 'humans first stepped on the Moon'." },
+            { id: 27, passage: READING_1, question: "The word '<strong style=\"font-weight: bold; color: black;\">conduct</strong>' is closest in meaning to _______.", options: ["A. carry out", "B. stop", "C. ignore", "D. destroy"], correctIndex: 0, explanation: "conduct = carry out (tiến hành, thực hiện)." },
+            { id: 28, passage: READING_1, question: "The word '<strong style=\"font-weight: bold; color: black;\">their</strong>' refers to _______.", options: ["A. astronauts", "B. conditions", "C. scientists", "D. successes"], correctIndex: 0, explanation: "their health = sức khỏe của CÁC PHI HÀNH GIA (astronauts)." },
+            { id: 29, passage: READING_1, question: "Which of the following is NOT mentioned as a benefit?", options: ["A. GPS", "B. weather forecasting", "C. satellite television", "D. high-speed trains"], correctIndex: 3, explanation: "Tàu cao tốc (high-speed trains) không được nhắc đến trong bài." },
+            { id: 30, question: "Choose the sentence closest in meaning:\nI have never eaten such a delicious meal before.", options: ["A. This is the most delicious meal I have ever eaten.", "B. This meal is not as delicious as the one I ate before.", "C. I have eaten many delicious meals before.", "D. This is the first time I didn't eat a delicious meal."], correctIndex: 0, explanation: "Tôi chưa từng ăn bữa nào ngon như vậy -> Đây là bữa ngon nhất tôi từng ăn." },
+            { id: 31, question: "Choose the sentence closest in meaning:\n'Why don't we go to the cinema tonight?' he said.", options: ["A. He suggested going to the cinema that night.", "B. He asked why they don't go to the cinema tonight.", "C. He wanted to know why they didn't go to the cinema.", "D. He refused to go to the cinema that night."], correctIndex: 0, explanation: "Câu đề nghị 'Why don't we...' chuyển sang gián tiếp dùng 'suggested + V-ing'." },
+            { id: 32, question: "Choose the sentence closest in meaning:\nThey are going to build a new hospital here.", options: ["A. A new hospital is going to be built here.", "B. A new hospital are going to build here.", "C. A new hospital is going to build here.", "D. A new hospital will be building here."], correctIndex: 0, explanation: "Bị động tương lai gần: is going to be + V3/ed." },
+            { id: 33, question: "Choose the sentence closest in meaning:\n'Where did you go last night?' she asked me.", options: ["A. She asked me where I had gone the night before.", "B. She asked me where did I go last night.", "C. She asked me where I went the night before.", "D. She asked me where had I gone the night before."], correctIndex: 0, explanation: "Tường thuật câu hỏi: lùi thì (QKĐ -> QKHT), đổi trạng từ thời gian, không đảo ngữ." },
+            { id: 34, question: "Choose the sentence closest in meaning:\nIt is compulsory for all students to wear uniforms.", options: ["A. All students must wear uniforms.", "B. All students can wear uniforms.", "C. All students shouldn't wear uniforms.", "D. All students may wear uniforms."], correctIndex: 0, explanation: "compulsory (bắt buộc) = must (phải làm gì)." },
+            { id: 35, question: "Choose the sentence closest in meaning:\nHe started learning French two years ago.", options: ["A. He has been learning French for two years.", "B. He has learned French since two years.", "C. He didn't learn French two years ago.", "D. He learns French in two years."], correctIndex: 0, explanation: "started + V-ing + thời gian + ago -> has been + V-ing + for + thời gian." },
+            { id: 36, question: "Choose the sentence that best combines the pair:\nThe weather was very bad. They had to cancel the outdoor trip.", options: ["A. The weather was so bad that they had to cancel the outdoor trip.", "B. The weather was bad enough for them to cancel the trip.", "C. It was such a bad weather that they cancelled the trip.", "D. Because of the weather was bad, they cancelled the trip."], correctIndex: 0, explanation: "Cấu trúc so + adj + that (quá... đến nỗi mà)." },
+            { id: 37, question: "Choose the sentence that best combines the pair:\nShe is very busy. She can't help me with my homework.", options: ["A. If she weren't so busy, she could help me with my homework.", "B. If she isn't busy, she can help me with my homework.", "C. If she was busy, she couldn't help me with my homework.", "D. If she had not been busy, she could have helped me."], correctIndex: 0, explanation: "Câu điều kiện loại 2 diễn tả điều trái ngược với thực tế ở hiện tại." },
+            { id: 38, question: "Choose the sentence that best combines the pair:\nThe book is very interesting. I bought it yesterday.", options: ["A. The book which I bought yesterday is very interesting.", "B. The book who I bought yesterday is very interesting.", "C. The book which I bought it yesterday is very interesting.", "D. I bought the book yesterday which is very interesting."], correctIndex: 0, explanation: "Dùng đại từ 'which' thay cho đồ vật (The book) và bỏ tân ngữ 'it' ở mệnh đề sau." },
+            { id: 39, question: "Choose the sentence that best combines the pair:\nHe studied very hard. He passed the exam easily.", options: ["A. Because he studied very hard, he passed the exam easily.", "B. Although he studied very hard, he passed the exam easily.", "C. He passed the exam easily unless he studied very hard.", "D. Despite he studied very hard, he passed the exam easily."], correctIndex: 0, explanation: "Quan hệ nguyên nhân - kết quả nên dùng 'Because' (Bởi vì)." },
+            { id: 40, question: "Choose the sentence that best combines the pair:\nTom doesn't have a computer. He can't work from home.", options: ["A. Tom wishes he had a computer so that he could work from home.", "B. Tom wishes he has a computer so that he can work from home.", "C. If Tom had a computer, he can't work from home.", "D. Tom wishes he had had a computer to work from home."], correctIndex: 0, explanation: "Câu điều ước trái với hiện tại (wish + Quá khứ đơn)." }
+        ];
+
+        const TEST_2_DATA = [
+            { id: 1, question: "Choose the word whose underlined part is pronounced differently:\nA. book<u>s</u> B. dog<u>s</u> C. cat<u>s</u> D. map<u>s</u>", options: ["A. book<u>s</u>", "B. dog<u>s</u>", "C. cat<u>s</u>", "D. map<u>s</u>"], correctIndex: 1, explanation: "'dogs' đọc là /z/, các từ còn lại có tận cùng vô thanh nên đọc là /s/." },
+            { id: 2, question: "Choose the word whose underlined part is pronounced differently:\nA. h<u>ea</u>t B. b<u>ea</u>t C. br<u>ea</u>k D. m<u>ea</u>t", options: ["A. h<u>ea</u>t", "B. b<u>ea</u>t", "C. br<u>ea</u>k", "D. m<u>ea</u>t"], correctIndex: 2, explanation: "'break' đọc là /eɪ/, còn lại đọc là /i:/." },
+            { id: 3, question: "Choose the correct answer:\nPlease _______ the lights when you leave the classroom.", options: ["A. turn on", "B. turn off", "C. look for", "D. go on"], correctIndex: 1, explanation: "turn off: tắt (đèn)." },
+            { id: 4, question: "Choose the correct answer:\nThey _______ a new hospital in this area last month.", options: ["A. build", "B. built", "C. have built", "D. will build"], correctIndex: 1, explanation: "Dấu hiệu 'last month' (tháng trước) dùng thì quá khứ đơn (built)." },
+            { id: 5, question: "Choose the correct answer:\nWe don't know _______ to go for our summer holiday.", options: ["A. where", "B. what", "C. who", "D. why"], correctIndex: 0, explanation: "where to go: đi đâu." },
+            { id: 6, question: "Choose the correct answer:\nThe _______ you study, the better your grades will be.", options: ["A. harder", "B. hard", "C. more hard", "D. hardest"], correctIndex: 0, explanation: "So sánh kép: The harder..., the better..." },
+            { id: 7, question: "Choose the correct answer:\nMy sister sings very _______.", options: ["A. beauty", "B. beautiful", "C. beautifully", "D. beautify"], correctIndex: 2, explanation: "Sau động từ thường (sings) cần trạng từ (beautifully)." },
+            { id: 8, question: "Choose the correct answer:\nIf it _______ sunny tomorrow, we will go to the beach.", options: ["A. is", "B. was", "C. will be", "D. has been"], correctIndex: 0, explanation: "Câu điều kiện loại 1: If + HTĐ (is), S + will + V." },
+            { id: 9, question: "Choose the correct answer:\nMany trees _______ in our school yard every year.", options: ["A. plant", "B. planted", "C. are planted", "D. will plant"], correctIndex: 2, explanation: "Bị động hiện tại đơn: are + V3/ed (are planted)." },
+            { id: 10, question: "Choose the correct answer:\nMy brother is very keen _______ playing soccer.", options: ["A. in", "B. on", "C. at", "D. about"], correctIndex: 1, explanation: "keen on + V-ing/N: thích thú với." },
+            { id: 11, question: "Choose the correct answer:\nYou should avoid _______ too much fast food.", options: ["A. to eat", "B. eat", "C. eating", "D. eaten"], correctIndex: 2, explanation: "avoid + V-ing: tránh làm việc gì." },
+            { id: 12, question: "Choose the correct answer:\nIt is important to _______ your homework everyday.", options: ["A. make", "B. do", "C. take", "D. have"], correctIndex: 1, explanation: "Collocation: do homework (làm bài tập về nhà)." },
+            { id: 13, question: "Choose the correct answer:\nShe has a lot of _______ in her life.", options: ["A. happy", "B. happily", "C. happiness", "D. unhappy"], correctIndex: 2, explanation: "Sau lượng từ a lot of cần một danh từ (happiness)." },
+            { id: 14, question: "Choose the correct answer:\nI suggest _______ a taxi to the airport.", options: ["A. take", "B. taking", "C. to take", "D. taken"], correctIndex: 1, explanation: "Cấu trúc: suggest + V-ing (gợi ý làm gì)." },
+            { id: 15, question: "Choose the best arrangement of utterances:\na. First, you need to open an account.\nb. Today I will show you how to use this app.\nc. Finally, you can start exploring features.\nd. Goodbye and have fun!\ne. Second, log in with your password.", options: ["A. b-a-e-c-d", "B. a-b-e-c-d", "C. b-e-a-c-d", "D. b-a-c-e-d"], correctIndex: 0, explanation: "Trình tự: Giới thiệu (b) -> Bước 1 (a) -> Bước 2 (e) -> Bước 3 (c) -> Chào tạm biệt (d)." },
+            { id: 16, question: "Choose the best arrangement of utterances:\na. I'm looking for a T-shirt.\nb. Can I help you?\nc. What color do you want?\nd. Blue, please.", options: ["A. b-a-c-d", "B. a-b-c-d", "C. b-c-a-d", "D. a-c-b-d"], correctIndex: 0, explanation: "Nhân viên hỏi (b) -> Khách trả lời (a) -> NV hỏi màu (c) -> Khách chọn màu (d)." },
+            { id: 17, passage: ANNOUNCEMENT_2, question: "Choose the correct option for (17):", options: ["A. for", "B. at", "C. in", "D. on"], correctIndex: 0, explanation: "look for: tìm kiếm." },
+            { id: 18, passage: ANNOUNCEMENT_2, question: "Choose the correct option for (18):", options: ["A. on", "B. in", "C. at", "D. by"], correctIndex: 0, explanation: "Dùng 'on' trước các thứ trong tuần (on Fridays)." },
+            { id: 19, passage: ANNOUNCEMENT_2, question: "Choose the correct option for (19):", options: ["A. quick", "B. quickly", "C. quickness", "D. quicker"], correctIndex: 1, explanation: "Cần trạng từ bổ nghĩa cho động từ 'Sign up' (đăng ký nhanh lên)." },
+            { id: 20, passage: CLOZE_2, question: "Choose the correct word for (20):", options: ["A. inform", "B. information", "C. informative", "D. informally"], correctIndex: 1, explanation: "Sau giới từ 'of' cần danh từ (information - thông tin)." },
+            { id: 21, passage: CLOZE_2, question: "Choose the correct word for (21):", options: ["A. expand", "B. reduce", "C. connect", "D. solve"], correctIndex: 0, explanation: "expand vocabulary: mở rộng vốn từ vựng." },
+            { id: 22, passage: CLOZE_2, question: "Choose the correct word for (22):", options: ["A. sleeping", "B. slept", "C. sleep", "D. sleeps"], correctIndex: 2, explanation: "help sb + V (nguyên thể): giúp ai đó làm gì." },
+            { id: 23, passage: CLOZE_2, question: "Choose the correct word for (23):", options: ["A. to", "B. than", "C. more", "D. as"], correctIndex: 0, explanation: "Cấu trúc: prefer V-ing TO V-ing (thích làm gì hơn làm gì)." },
+            { id: 24, passage: CLOZE_2, question: "Choose the correct word for (24):", options: ["A. although", "B. because", "C. therefore", "D. so"], correctIndex: 1, explanation: "Đọc sách nhiều BỞI VÌ nó có lợi (because)." },
+            { id: 25, passage: READING_2, question: "What is the main idea of the passage?", options: ["A. The history of Ha Noi's Old Quarter.", "B. How to make traditional silk.", "C. Modern traffic in Ha Noi.", "D. Delicious street food."], correctIndex: 0, explanation: "Bài văn nói về nguồn gốc và đặc điểm lịch sử của Phố cổ Hà Nội." },
+            { id: 26, passage: READING_2, question: "Why were the streets named after specific goods?", options: ["A. Because they sold those specific goods in the past.", "B. Because they were long.", "C. Because people liked the names.", "D. Because of the architecture."], correctIndex: 0, explanation: "Đoạn văn viết: each street sold a specific type of product... This is why the streets are named after the goods..." },
+            { id: 27, passage: READING_2, question: "The word '<strong style=\"font-weight: bold; color: black;\">they</strong>' refers to _______.", options: ["A. streets", "B. visitors", "C. houses", "D. temples"], correctIndex: 0, explanation: "their traditional goods = hàng hóa truyền thống CỦA CÁC CON PHỐ (streets)." },
+            { id: 28, passage: READING_2, question: "What can visitors NOT do in the Old Quarter, according to the passage?", options: ["A. Explore ancient houses.", "B. Enjoy street food.", "C. Build new temples.", "D. See the architecture."], correctIndex: 2, explanation: "Du khách không đi 'xây đền mới' (Build new temples)." },
+            { id: 29, passage: READING_2, question: "The word '<strong style=\"font-weight: bold; color: black;\">attractive</strong>' is closest in meaning to _______.", options: ["A. boring", "B. appealing", "C. terrible", "D. ugly"], correctIndex: 1, explanation: "attractive = appealing (hấp dẫn, thu hút)." },
+            { id: 30, question: "Choose the sentence closest in meaning:\n'I will visit my grandparents tomorrow,' she said.", options: ["A. She said she would visit her grandparents the next day.", "B. She said she will visit her grandparents the next day.", "C. She said she would visit her grandparents tomorrow.", "D. She said she visited her grandparents the next day."], correctIndex: 0, explanation: "Lùi thì (will -> would), đổi thời gian (tomorrow -> the next day)." },
+            { id: 31, question: "Choose the sentence closest in meaning:\nBecause it rained heavily, we stayed at home.", options: ["A. Because of the heavy rain, we stayed at home.", "B. Because of it rained heavily, we stayed at home.", "C. In spite of the heavy rain, we stayed at home.", "D. Because the heavy rain, we stayed at home."], correctIndex: 0, explanation: "Because + S + V -> Because of + Noun Phrase (the heavy rain)." },
+            { id: 32, question: "Choose the sentence closest in meaning:\nThey have just cleaned the room.", options: ["A. The room has just been cleaned.", "B. The room have just been cleaned.", "C. The room has just cleaned.", "D. The room had just been cleaned."], correctIndex: 0, explanation: "Bị động thì HTHT (has been cleaned)." },
+            { id: 33, question: "Choose the sentence closest in meaning:\nNo one in the class is taller than Nam.", options: ["A. Nam is the tallest in the class.", "B. Nam is taller than no one in the class.", "C. Nam is as tall as others in the class.", "D. Nam is the taller in the class."], correctIndex: 0, explanation: "Không ai cao hơn Nam = Nam cao nhất." },
+            { id: 34, question: "Choose the sentence closest in meaning:\nHe is too young to drive a car.", options: ["A. He is not old enough to drive a car.", "B. He is young enough to drive a car.", "C. He is so young that he can drive a car.", "D. He is old enough to drive a car."], correctIndex: 0, explanation: "Quá trẻ để lái xe = Không đủ lớn (not old enough) để lái xe." },
+            { id: 35, question: "Choose the sentence closest in meaning:\nI last saw him two years ago.", options: ["A. I haven't seen him for two years.", "B. I didn't see him for two years.", "C. I have seen him for two years.", "D. I haven't seen him since two years."], correctIndex: 0, explanation: "Lần cuối gặp là 2 năm trước = Đã không gặp 2 năm (haven't seen for)." },
+            { id: 36, question: "Choose the sentence that best combines the pair:\nThe test was very difficult. I couldn't do it.", options: ["A. The test was so difficult that I couldn't do it.", "B. The test was too difficult that I couldn't do it.", "C. It was such difficult test that I couldn't do it.", "D. The test was so difficult for me to do it."], correctIndex: 0, explanation: "S + be + so + adj + that + S + V (Quá khó đến nỗi mà...)." },
+            { id: 37, question: "Choose the sentence that best combines the pair:\nShe doesn't have a bike. She has to walk to school.", options: ["A. If she had a bike, she wouldn't have to walk to school.", "B. If she has a bike, she won't have to walk to school.", "C. If she had had a bike, she wouldn't have had to walk to school.", "D. If she has a bike, she wouldn't have to walk to school."], correctIndex: 0, explanation: "Câu ĐK loại 2 (trái với hiện tại)." },
+            { id: 38, question: "Choose the sentence that best combines the pair:\nHe is the man. His son is my classmate.", options: ["A. He is the man whose son is my classmate.", "B. He is the man who son is my classmate.", "C. He is the man whom son is my classmate.", "D. He is the man that son is my classmate."], correctIndex: 0, explanation: "Dùng 'whose' thay cho sở hữu (his son -> whose son)." },
+            { id: 39, question: "Choose the sentence that best combines the pair:\nMary studied hard. She passed the exam.", options: ["A. Mary passed the exam because she studied hard.", "B. Mary passed the exam although she studied hard.", "C. Mary passed the exam so she studied hard.", "D. Mary studied hard, but she passed the exam."], correctIndex: 0, explanation: "Vượt qua bài thi BỞI VÌ học chăm (because)." },
+            { id: 40, question: "Choose the sentence that best combines the pair:\nI don't know her address. I can't send her a letter.", options: ["A. I wish I knew her address to send her a letter.", "B. I wish I know her address to send her a letter.", "C. I wish I had known her address.", "D. If I know her address, I can send her a letter."], correctIndex: 0, explanation: "Câu ước trái hiện tại (wish + QKĐ)." }
+        ];
+
+        const TEST_3_DATA = [
+            { id: 1, question: "Choose the word whose underlined part is pronounced differently:\nA. watch<u>es</u> B. brush<u>es</u> C. class<u>es</u> D. play<u>s</u>", options: ["A. watch<u>es</u>", "B. brush<u>es</u>", "C. class<u>es</u>", "D. play<u>s</u>"], correctIndex: 3, explanation: "Quy tắc -s/-es: plays đọc là /z/, còn lại đọc là /ɪz/." },
+            { id: 2, question: "Choose the word whose underlined part is pronounced differently:\nA. c<u>a</u>t B. h<u>a</u>t C. b<u>a</u>t D. m<u>a</u>ke", options: ["A. c<u>a</u>t", "B. h<u>a</u>t", "C. b<u>a</u>t", "D. m<u>a</u>ke"], correctIndex: 3, explanation: "'make' đọc là /eɪ/, còn lại đọc là /æ/." },
+            { id: 3, question: "Choose the correct answer:\nHe is looking _______ his lost keys.", options: ["A. for", "B. after", "C. up", "D. at"], correctIndex: 0, explanation: "look for: tìm kiếm." },
+            { id: 4, question: "Choose the correct answer:\nThey _______ English for 3 years.", options: ["A. are learning", "B. learn", "C. have learned", "D. learned"], correctIndex: 2, explanation: "for + khoảng thời gian -> Hiện tại hoàn thành." },
+            { id: 5, question: "Choose the correct answer:\nThe teacher asked me _______ close the door.", options: ["A. to", "B. not", "C. don't", "D. didn't"], correctIndex: 0, explanation: "ask sb to do sth: yêu cầu ai làm gì." },
+            { id: 6, question: "Choose the correct answer:\nThis is the _______ beautiful dress I have ever seen.", options: ["A. more", "B. most", "C. much", "D. many"], correctIndex: 1, explanation: "So sánh nhất: the most + adj dài." },
+            { id: 7, question: "Choose the correct answer:\nWe felt very _______ after the long trip.", options: ["A. tire", "B. tired", "C. tiring", "D. tiredly"], correctIndex: 1, explanation: "Sau feel (cảm thấy) dùng tính từ đuôi -ed chỉ cảm xúc người." },
+            { id: 8, question: "Choose the correct answer:\nIf you study hard, you _______ the exam.", options: ["A. pass", "B. passed", "C. will pass", "D. would pass"], correctIndex: 2, explanation: "Câu điều kiện loại 1." },
+            { id: 9, question: "Choose the correct answer:\nA new school _______ in our village next month.", options: ["A. will build", "B. is built", "C. will be built", "D. built"], correctIndex: 2, explanation: "Bị động tương lai đơn." },
+            { id: 10, question: "Choose the correct answer:\nAre you interested _______ listening to pop music?", options: ["A. in", "B. on", "C. at", "D. about"], correctIndex: 0, explanation: "interested in: thích thú với." },
+            { id: 11, question: "Choose the correct answer:\nHe suggested _______ to the cinema tonight.", options: ["A. to go", "B. go", "C. going", "D. went"], correctIndex: 2, explanation: "suggest + V-ing: gợi ý làm gì." },
+            { id: 12, question: "Choose the correct answer:\nShe _______ a lot of photos during her trip to Paris.", options: ["A. made", "B. took", "C. did", "D. had"], correctIndex: 1, explanation: "Collocation: take photos (chụp ảnh)." },
+            { id: 13, question: "Choose the correct answer:\nHe is very interested _______ learning English.", options: ["A. in", "B. on", "C. at", "D. with"], correctIndex: 0, explanation: "interested in: thích thú với." },
+            { id: 14, question: "Choose the correct answer:\nShe is a doctor, _______?", options: ["A. is she", "B. isn't she", "C. does she", "D. doesn't she"], correctIndex: 1, explanation: "Câu hỏi đuôi: vế đầu khẳng định, vế sau phủ định." },
+            { id: 15, question: "Choose the best arrangement of utterances:\na. First, boil some water.\nb. Let me tell you how to make tea.\nc. Finally, enjoy your tea.\nd. See you later!\ne. Second, put the tea bag in the cup.", options: ["A. b-a-e-c-d", "B. a-b-e-c-d", "C. b-e-a-c-d", "D. a-e-b-c-d"], correctIndex: 0, explanation: "Trình tự: Giới thiệu (b) -> Bước 1 (a) -> Bước 2 (e) -> Kết thúc món (c) -> Chào (d)." },
+            { id: 16, question: "Choose the best arrangement of utterances:\na. I want to buy a ticket to Hanoi.\nb. Good morning, how can I help you?\nc. That will be 50 dollars.\nd. Here is the money.", options: ["A. b-a-c-d", "B. a-b-c-d", "C. b-c-a-d", "D. a-c-b-d"], correctIndex: 0, explanation: "Nhân viên chào (b) -> Khách yêu cầu (a) -> Báo giá (c) -> Khách trả tiền (d)." },
+            { id: 17, passage: ANNOUNCEMENT_3, question: "Choose the correct option for (17):", options: ["A. place", "B. part", "C. care", "D. time"], correctIndex: 0, explanation: "take place: diễn ra." },
+            { id: 18, passage: ANNOUNCEMENT_3, question: "Choose the correct option for (18):", options: ["A. comfort", "B. comfortable", "C. comfortably", "D. uncomfortable"], correctIndex: 1, explanation: "Cần tính từ bổ nghĩa cho clothes (quần áo thoải mái)." },
+            { id: 19, passage: ANNOUNCEMENT_3, question: "Choose the correct option for (19):", options: ["A. in", "B. at", "C. by", "D. on"], correctIndex: 2, explanation: "by + mốc thời gian: trước lúc (trước thứ 6)." },
+            { id: 20, passage: CLOZE_3, question: "Choose the correct word for (20):", options: ["A. popular", "B. rare", "C. unknown", "D. dangerous"], correctIndex: 0, explanation: "Năng lượng mặt trời ngày càng phổ biến (popular)." },
+            { id: 21, passage: CLOZE_3, question: "Choose the correct word for (21):", options: ["A. limited", "B. polluted", "C. renewable", "D. toxic"], correctIndex: 2, explanation: "Năng lượng từ mặt trời là năng lượng tái tạo (renewable)." },
+            { id: 22, passage: CLOZE_3, question: "Choose the correct word for (22):", options: ["A. increase", "B. reduce", "C. double", "D. raise"], correctIndex: 1, explanation: "Dùng năng lượng mặt trời làm GIẢM (reduce) hóa đơn tiền điện." },
+            { id: 23, passage: CLOZE_3, question: "Choose the correct word for (23):", options: ["A. Therefore", "B. However", "C. Because", "D. So"], correctIndex: 1, explanation: "Tương phản (Lợi ích nhiều >< Chi phí lắp đặt cao) -> However." },
+            { id: 24, passage: CLOZE_3, question: "Choose the correct word for (24):", options: ["A. Although", "B. As", "C. But", "D. So"], correctIndex: 1, explanation: "As = Khi/Bởi vì (Khi giá đang giảm, nhiều nhà dùng hơn)." },
+            { id: 25, passage: READING_3, question: "What is the main topic of the text?", options: ["A. The history of languages.", "B. Benefits of learning a second language.", "C. How to travel the world.", "D. Career opportunities in science."], correctIndex: 1, explanation: "Lợi ích của việc học ngôn ngữ thứ hai." },
+            { id: 26, passage: READING_3, question: "Bilingual individuals tend to have better _______.", options: ["A. eyesight", "B. physical health", "C. memory and problem-solving skills", "D. running speed"], correctIndex: 2, explanation: "Trong bài: 'have better memory and problem-solving skills'." },
+            { id: 27, passage: READING_3, question: "The word '<strong style=\"font-weight: bold; color: black;\">rewarding</strong>' is closest in meaning to _______.", options: ["A. satisfying", "B. worthless", "C. boring", "D. bad"], correctIndex: 0, explanation: "rewarding = satisfying (đáng giá, bổ ích, đem lại sự hài lòng)." },
+            { id: 28, passage: READING_3, question: "Learning a new language opens up _______.", options: ["A. career opportunities", "B. new planets", "C. gyms", "D. supermarkets"], correctIndex: 0, explanation: "Trong bài: 'opens up many career opportunities'." },
+            { id: 29, passage: READING_3, question: "The word '<strong style=\"font-weight: bold; color: black;\">it</strong>' refers to _______.", options: ["A. your brain", "B. new language", "C. pathways", "D. individuals"], correctIndex: 0, explanation: "which keeps it active -> nó giữ cho NÃO BỘ hoạt động tích cực (it = your brain)." },
+            { id: 30, question: "Choose the sentence closest in meaning:\n'I will buy this car,' John said.", options: ["A. John said he would buy that car.", "B. John said he will buy this car.", "C. John said he would buy this car.", "D. John said he bought that car."], correctIndex: 0, explanation: "Lùi thì (will -> would), đổi 'this' -> 'that'." },
+            { id: 31, question: "Choose the sentence closest in meaning:\nShe started working here 5 years ago.", options: ["A. She has worked here for 5 years.", "B. She has worked here since 5 years.", "C. She hasn't worked here for 5 years.", "D. She works here in 5 years."], correctIndex: 0, explanation: "started V-ing + thời gian ago -> has V3/ed + for + thời gian." },
+            { id: 32, question: "Choose the sentence closest in meaning:\nThey will build a new bridge next year.", options: ["A. A new bridge will be built next year.", "B. A new bridge is built next year.", "C. A new bridge will built next year.", "D. A new bridge will be building next year."], correctIndex: 0, explanation: "Bị động tương lai: will be built." },
+            { id: 33, question: "Choose the sentence closest in meaning:\n'Do you like English?' the teacher asked me.", options: ["A. The teacher asked me if I liked English.", "B. The teacher asked me if I like English.", "C. The teacher asked me do I like English.", "D. The teacher asked me whether did I like English."], correctIndex: 0, explanation: "Tường thuật câu hỏi Yes/No: asked + if/whether + S + V(lùi thì)." },
+            { id: 34, question: "Choose the sentence closest in meaning:\nHe is the most intelligent student in the class.", options: ["A. No one in the class is more intelligent than he is.", "B. He is more intelligent than no one in the class.", "C. Everyone in the class is more intelligent than him.", "D. He isn't as intelligent as anyone in the class."], correctIndex: 0, explanation: "Không ai thông minh hơn cậu ấy = Cậu ấy thông minh nhất." },
+            { id: 35, question: "Choose the sentence closest in meaning:\nIt is not necessary for you to do this exercise.", options: ["A. You needn't do this exercise.", "B. You must do this exercise.", "C. You shouldn't do this exercise.", "D. You can't do this exercise."], correctIndex: 0, explanation: "not necessary (không cần thiết) = needn't/don't have to." },
+            { id: 36, question: "Choose the sentence that best combines the pair:\nThe box is very heavy. I can't lift it.", options: ["A. The box is so heavy that I can't lift it.", "B. The box is too heavy that I can't lift it.", "C. It is such heavy box that I can't lift it.", "D. The box is enough heavy for me to lift."], correctIndex: 0, explanation: "so + adj + that (quá nặng đến nỗi mà)." },
+            { id: 37, question: "Choose the sentence that best combines the pair:\nI don't have a map. I easily get lost.", options: ["A. If I had a map, I wouldn't get lost easily.", "B. If I have a map, I wouldn't get lost easily.", "C. If I had had a map, I wouldn't have got lost easily.", "D. If I had a map, I would get lost easily."], correctIndex: 0, explanation: "Câu ĐK loại 2 (trái sự thật ở hiện tại)." },
+            { id: 38, question: "Choose the sentence that best combines the pair:\nThat is the girl. She helped me yesterday.", options: ["A. That is the girl who helped me yesterday.", "B. That is the girl which helped me yesterday.", "C. That is the girl whom helped me yesterday.", "D. That is the girl whose helped me yesterday."], correctIndex: 0, explanation: "'who' thay thế cho người làm chủ ngữ (the girl)." },
+            { id: 39, question: "Choose the sentence that best combines the pair:\nIt rained heavily. We still went to school.", options: ["A. Although it rained heavily, we still went to school.", "B. Because it rained heavily, we still went to school.", "C. Despite it rained heavily, we still went to school.", "D. In spite of it rained heavily, we still went to school."], correctIndex: 0, explanation: "Although + Mệnh đề (Mặc dù)." },
+            { id: 40, question: "Choose the sentence that best combines the pair:\nHe drove too fast. He caused an accident.", options: ["A. Because he drove too fast, he caused an accident.", "B. Although he drove too fast, he caused an accident.", "C. Unless he drove too fast, he caused an accident.", "D. Because of he drove too fast, he caused an accident."], correctIndex: 0, explanation: "Quan hệ nguyên nhân - kết quả (Because + Mệnh đề)." }
+        ];
+
+        const TEST_4_DATA = [
+            { id: 1, question: "Choose the word whose underlined part is pronounced differently:\nA. miss<u>ed</u> B. wash<u>ed</u> C. hop<u>ed</u> D. add<u>ed</u>", options: ["A. miss<u>ed</u>", "B. wash<u>ed</u>", "C. hop<u>ed</u>", "D. add<u>ed</u>"], correctIndex: 3, explanation: "added đọc là /ɪd/, còn lại đọc là /t/." },
+            { id: 2, question: "Choose the word whose underlined part is pronounced differently:\nA. f<u>a</u>ce B. m<u>a</u>ke C. c<u>a</u>ke D. b<u>a</u>d", options: ["A. f<u>a</u>ce", "B. m<u>a</u>ke", "C. c<u>a</u>ke", "D. b<u>a</u>d"], correctIndex: 3, explanation: "bad đọc là /æ/, còn lại đọc là /eɪ/." },
+            { id: 3, question: "Choose the correct answer:\nMy grandmother looks _______ my baby sister when my parents are at work.", options: ["A. for", "B. after", "C. up", "D. at"], correctIndex: 1, explanation: "look after: chăm sóc." },
+            { id: 4, question: "Choose the correct answer:\nWe _______ a great film on TV last night.", options: ["A. saw", "B. see", "C. have seen", "D. will see"], correctIndex: 0, explanation: "last night -> Quá khứ đơn (saw)." },
+            { id: 5, question: "Choose the correct answer:\nMy mother taught me how _______ this dish.", options: ["A. to cook", "B. cooking", "C. cook", "D. cooked"], correctIndex: 0, explanation: "how to V: cách làm gì đó." },
+            { id: 6, question: "Choose the correct answer:\nThis car is much _______ than that one.", options: ["A. more expensive", "B. expensive", "C. most expensive", "D. as expensive"], correctIndex: 0, explanation: "Dấu hiệu 'than' -> So sánh hơn (more expensive)." },
+            { id: 7, question: "Choose the correct answer:\nHe drives very _______.", options: ["A. care", "B. careful", "C. carefully", "D. careless"], correctIndex: 2, explanation: "Sau động từ thường cần trạng từ (carefully)." },
+            { id: 8, question: "Choose the correct answer:\nIf he _______ early, he will catch the bus.", options: ["A. get up", "B. gets up", "C. got up", "D. getting up"], correctIndex: 1, explanation: "Câu ĐK loại 1, vế If hiện tại đơn (he gets up)." },
+            { id: 9, question: "Choose the correct answer:\nThis book _______ by a famous author in 2010.", options: ["A. wrote", "B. writes", "C. is written", "D. was written"], correctIndex: 3, explanation: "Bị động quá khứ đơn (in 2010): was written." },
+            { id: 10, question: "Choose the correct answer:\nMy parents are proud _______ my excellent results.", options: ["A. of", "B. in", "C. at", "D. on"], correctIndex: 0, explanation: "proud of: tự hào về." },
+            { id: 11, question: "Choose the correct answer:\nI enjoy _______ to music in my free time.", options: ["A. listen", "B. to listen", "C. listening", "D. listened"], correctIndex: 2, explanation: "enjoy + V-ing." },
+            { id: 12, question: "Choose the correct answer:\nWe should _______ an effort to protect the environment.", options: ["A. do", "B. make", "C. have", "D. take"], correctIndex: 1, explanation: "Collocation: make an effort (nỗ lực)." },
+            { id: 13, question: "Choose the correct answer:\nThey went to the cinema, _______?", options: ["A. do they", "B. don't they", "C. did they", "D. didn't they"], correctIndex: 3, explanation: "Vế trước khẳng định (went), vế sau phủ định mượn trợ động từ (didn't they)." },
+            { id: 14, question: "Choose the correct answer:\nHe decided to _______ smoking for his health.", options: ["A. give up", "B. turn on", "C. look after", "D. go on"], correctIndex: 0, explanation: "give up: từ bỏ." },
+            { id: 15, question: "Choose the best arrangement:\na. Firstly, eat a lot of vegetables.\nb. Here are some tips to stay healthy.\nc. In conclusion, a healthy lifestyle is easy to keep.\nd. See you next time.\ne. Secondly, do exercise daily.", options: ["A. b-a-e-c-d", "B. a-b-e-c-d", "C. b-e-a-c-d", "D. b-a-c-e-d"], correctIndex: 0, explanation: "Giới thiệu -> Bước 1 -> Bước 2 -> Tóm tắt -> Chào." },
+            { id: 16, question: "Choose the best arrangement:\na. How much is it?\nb. Can I help you? I want to buy a book.\nc. Here is the money.\nd. It's 10 dollars.", options: ["A. b-a-d-c", "B. a-b-c-d", "C. b-c-a-d", "D. a-d-b-c"], correctIndex: 0, explanation: "Hỏi mua (b) -> Hỏi giá (a) -> Báo giá (d) -> Đưa tiền (c)." },
+            { id: 17, passage: ANNOUNCEMENT_4, question: "Choose the correct option for (17):", options: ["A. keep", "B. make", "C. do", "D. let"], correctIndex: 0, explanation: "keep quiet: giữ trật tự." },
+            { id: 18, passage: ANNOUNCEMENT_4, question: "Choose the correct option for (18):", options: ["A. into", "B. to", "C. on", "D. at"], correctIndex: 0, explanation: "bring something into: mang cái gì vào trong." },
+            { id: 19, passage: ANNOUNCEMENT_4, question: "Choose the correct option for (19):", options: ["A. weeks", "B. times", "C. hours", "D. minutes"], correctIndex: 0, explanation: "mượn sách tối đa 2 tuần (two weeks)." },
+            { id: 20, passage: CLOZE_4, question: "Choose the correct word for (20):", options: ["A. important", "B. importance", "C. importantly", "D. import"], correctIndex: 0, explanation: "Sau 'is very' cần tính từ (important)." },
+            { id: 21, passage: CLOZE_4, question: "Choose the correct word for (21):", options: ["A. more", "B. less", "C. fewer", "D. little"], correctIndex: 0, explanation: "Nên ăn NHIỀU hoa quả hơn (eat more)." },
+            { id: 22, passage: CLOZE_4, question: "Choose the correct word for (22):", options: ["A. disease", "B. break", "C. healthy", "D. beat"], correctIndex: 0, explanation: "heart disease: bệnh tim." },
+            { id: 23, passage: CLOZE_4, question: "Choose the correct word for (23):", options: ["A. which", "B. who", "C. that", "D. what"], correctIndex: 0, explanation: "Dùng 'which' có dấu phẩy thay thế cho cả mệnh đề phía trước." },
+            { id: 24, passage: CLOZE_4, question: "Choose the correct word for (24):", options: ["A. will", "B. would", "C. did", "D. had"], correctIndex: 0, explanation: "Câu điều kiện loại 1: you will live..." },
+            { id: 25, passage: READING_4, question: "What is the passage mainly about?", options: ["A. Bat Trang ceramic village.", "B. How to make gas kilns.", "C. Tourism in Hanoi.", "D. Eating healthy."], correctIndex: 0, explanation: "Đoạn văn giới thiệu làng gốm Bát Tràng." },
+            { id: 26, passage: READING_4, question: "How long is the history of Bat Trang?", options: ["A. 7 centuries", "B. 70 years", "C. 7000 years", "D. 17 centuries"], correctIndex: 0, explanation: "Trong bài: 'history of seven centuries'." },
+            { id: 27, passage: READING_4, question: "The word '<strong style=\"font-weight: bold; color: black;\">they</strong>' refers to _______.", options: ["A. craftsmen", "B. tourists", "C. kilns", "D. products"], correctIndex: 0, explanation: "today they use... -> 'họ' ở đây là những người thợ thủ công (craftsmen)." },
+            { id: 28, passage: READING_4, question: "Why do they use gas kilns today?", options: ["A. To protect the environment.", "B. Because it's cheaper.", "C. To make it harder.", "D. Because there is no coal."], correctIndex: 0, explanation: "Trong bài: 'which helps protect the environment'." },
+            { id: 29, passage: READING_4, question: "The word '<strong style=\"font-weight: bold; color: black;\">perfect</strong>' is closest in meaning to _______.", options: ["A. ideal", "B. bad", "C. wrong", "D. poor"], correctIndex: 0, explanation: "perfect = ideal (hoàn hảo, lý tưởng)." },
+            { id: 30, question: "Choose the sentence closest in meaning:\n'I am doing my homework now,' she said.", options: ["A. She said she was doing her homework then.", "B. She said she is doing her homework now.", "C. She said she was doing her homework now.", "D. She said she had done her homework then."], correctIndex: 0, explanation: "Lùi thì (am doing -> was doing), đổi trạng ngữ (now -> then)." },
+            { id: 31, question: "Choose the sentence closest in meaning:\nThey have learned English since 2018.", options: ["A. They started learning English in 2018.", "B. They started learning English since 2018.", "C. They didn't learn English in 2018.", "D. They have started learning English in 2018."], correctIndex: 0, explanation: "have learned since 2018 = started learning in 2018." },
+            { id: 32, question: "Choose the sentence closest in meaning:\nPeople speak English all over the world.", options: ["A. English is spoken all over the world.", "B. English was spoken all over the world.", "C. English is speak all over the world.", "D. English has spoken all over the world."], correctIndex: 0, explanation: "Bị động hiện tại đơn: is spoken." },
+            { id: 33, question: "Choose the sentence closest in meaning:\n'Where do you live?' he asked me.", options: ["A. He asked me where I lived.", "B. He asked me where did I live.", "C. He asked me where I live.", "D. He asked me where had I lived."], correctIndex: 0, explanation: "Tường thuật câu hỏi: không đảo ngữ, lùi về thì Quá khứ đơn." },
+            { id: 34, question: "Choose the sentence closest in meaning:\nIt is a good idea for you to see a doctor.", options: ["A. You should see a doctor.", "B. You must see a doctor.", "C. You can't see a doctor.", "D. You shouldn't see a doctor."], correctIndex: 0, explanation: "good idea (ý hay, lời khuyên) = should (nên)." },
+            { id: 35, question: "Choose the sentence closest in meaning:\nNo one in my group is smarter than him.", options: ["A. He is the smartest in my group.", "B. He is smarter than no one.", "C. He is as smart as me.", "D. He is less smart than me."], correctIndex: 0, explanation: "Không ai thông minh hơn = Cậu ấy thông minh nhất." },
+            { id: 36, question: "Choose the sentence that best combines the pair:\nThe house was very expensive. We couldn't buy it.", options: ["A. The house was so expensive that we couldn't buy it.", "B. The house was too expensive that we couldn't buy it.", "C. It was such expensive house that we couldn't buy it.", "D. The house was enough expensive for us to buy."], correctIndex: 0, explanation: "so + adj + that (quá đắt đến nỗi mà)." },
+            { id: 37, question: "Choose the sentence that best combines the pair:\nHe doesn't have a car. He has to take a bus.", options: ["A. If he had a car, he wouldn't have to take a bus.", "B. If he has a car, he won't have to take a bus.", "C. If he had had a car, he wouldn't have had to take a bus.", "D. If he had a car, he would have to take a bus."], correctIndex: 0, explanation: "Câu điều kiện loại 2." },
+            { id: 38, question: "Choose the sentence that best combines the pair:\nThe man is a doctor. He lives next door.", options: ["A. The man who lives next door is a doctor.", "B. The man which lives next door is a doctor.", "C. The man whom lives next door is a doctor.", "D. The man whose lives next door is a doctor."], correctIndex: 0, explanation: "who thay thế cho The man (chủ ngữ chỉ người)." },
+            { id: 39, question: "Choose the sentence that best combines the pair:\nIt was cold. We went swimming.", options: ["A. Although it was cold, we went swimming.", "B. Because it was cold, we went swimming.", "C. Despite it was cold, we went swimming.", "D. So it was cold, we went swimming."], correctIndex: 0, explanation: "Mặc dù trời lạnh nhưng vẫn đi bơi (Although)." },
+            { id: 40, question: "Choose the sentence that best combines the pair:\nI am not tall. I can't reach the top shelf.", options: ["A. I wish I were taller so I could reach the top shelf.", "B. I wish I am tall so I can reach the top shelf.", "C. If I am tall, I can reach the top shelf.", "D. I wish I was short so I could reach the top shelf."], correctIndex: 0, explanation: "Câu ước trái hiện tại: wish + were + could." }
+        ];
+
+        const TEST_5_DATA = [
+            { id: 1, question: "Choose the word whose underlined part is pronounced differently:\nA. laugh<u>s</u> B. cough<u>s</u> C. help<u>s</u> D. bag<u>s</u>", options: ["A. laugh<u>s</u>", "B. cough<u>s</u>", "C. help<u>s</u>", "D. bag<u>s</u>"], correctIndex: 3, explanation: "bags đọc là /z/, còn lại âm tận cùng vô thanh đọc là /s/." },
+            { id: 2, question: "Choose the word whose underlined part is pronounced differently:\nA. l<u>i</u>ght B. n<u>i</u>ght C. h<u>i</u>gh D. w<u>i</u>nd", options: ["A. l<u>i</u>ght", "B. n<u>i</u>ght", "C. h<u>i</u>gh", "D. w<u>i</u>nd"], correctIndex: 3, explanation: "wind đọc là /ɪ/, còn lại đọc là /aɪ/." },
+            { id: 3, question: "Choose the correct answer:\nPlease _______ the form and sign at the bottom.", options: ["A. fill in", "B. look up", "C. turn off", "D. get up"], correctIndex: 0, explanation: "fill in: điền vào (đơn)." },
+            { id: 4, question: "Choose the correct answer:\nThey _______ to this city five years ago.", options: ["A. moved", "B. move", "C. have moved", "D. will move"], correctIndex: 0, explanation: "ago -> Quá khứ đơn." },
+            { id: 5, question: "Choose the correct answer:\nI don't know _______ to solve this math problem.", options: ["A. how", "B. what", "C. why", "D. when"], correctIndex: 0, explanation: "how to solve: cách giải quyết." },
+            { id: 6, question: "Choose the correct answer:\nThis is the _______ boring movie I have ever watched.", options: ["A. more", "B. most", "C. much", "D. many"], correctIndex: 1, explanation: "So sánh nhất (the most boring)." },
+            { id: 7, question: "Choose the correct answer:\nShe speaks English very _______.", options: ["A. fluent", "B. fluency", "C. fluently", "D. fluents"], correctIndex: 2, explanation: "Cần trạng từ (fluently) bổ nghĩa cho động từ speaks." },
+            { id: 8, question: "Choose the correct answer:\nIf you eat too much sugar, you _______ weight.", options: ["A. gain", "B. gained", "C. will gain", "D. would gain"], correctIndex: 2, explanation: "Câu điều kiện loại 1." },
+            { id: 9, question: "Choose the correct answer:\nEnglish _______ in many countries around the world.", options: ["A. is speaking", "B. speaks", "C. is spoken", "D. has spoken"], correctIndex: 2, explanation: "Bị động HTĐ (is spoken)." },
+            { id: 10, question: "Choose the correct answer:\nShe is always proud _______ her children.", options: ["A. of", "B. in", "C. on", "D. at"], correctIndex: 0, explanation: "proud of: tự hào về." },
+            { id: 11, question: "Choose the correct answer:\nWould you mind _______ the window?", options: ["A. close", "B. to close", "C. closing", "D. closed"], correctIndex: 2, explanation: "Would you mind + V-ing." },
+            { id: 12, question: "Choose the correct answer:\nYou should _______ a decision quickly.", options: ["A. make", "B. do", "C. take", "D. have"], correctIndex: 0, explanation: "make a decision: đưa ra quyết định." },
+            { id: 13, question: "Choose the correct answer:\nWe cancelled the match _______ the bad weather.", options: ["A. because", "B. because of", "C. although", "D. despite"], correctIndex: 1, explanation: "because of + cụm danh từ (the bad weather)." },
+            { id: 14, question: "Choose the correct answer:\nThe man _______ car was stolen is reporting to the police.", options: ["A. who", "B. whom", "C. whose", "D. which"], correctIndex: 2, explanation: "whose thay thế cho sở hữu (xe ô tô của người đàn ông đó)." },
+            { id: 15, question: "Choose the best arrangement:\na. Firstly, turn on the computer.\nb. This is how you use the system.\nc. Finally, save your work.\nd. Thank you for listening.\ne. Secondly, open the software.", options: ["A. b-a-e-c-d", "B. a-b-e-c-d", "C. b-e-a-c-d", "D. b-a-c-e-d"], correctIndex: 0, explanation: "Giới thiệu -> Bước 1 -> Bước 2 -> Bước cuối -> Cảm ơn." },
+            { id: 16, question: "Choose the best arrangement:\na. How about going to the park?\nb. What should we do this weekend?\nc. That's a great idea!\nd. See you on Sunday.", options: ["A. b-a-c-d", "B. a-b-c-d", "C. b-c-a-d", "D. a-d-b-c"], correctIndex: 0, explanation: "Hỏi ý kiến (b) -> Gợi ý (a) -> Đồng ý (c) -> Chào tạm biệt (d)." },
+            { id: 17, passage: ANNOUNCEMENT_5, question: "Choose the correct option for (17):", options: ["A. festival", "B. meeting", "C. class", "D. room"], correctIndex: 0, explanation: "Dựa vào tiêu đề thông báo (Music Festival)." },
+            { id: 18, passage: ANNOUNCEMENT_5, question: "Choose the correct option for (18):", options: ["A. in", "B. on", "C. at", "D. to"], correctIndex: 2, explanation: "at + giờ (at 6 PM)." },
+            { id: 19, passage: ANNOUNCEMENT_5, question: "Choose the correct option for (19):", options: ["A. in", "B. on", "C. to", "D. for"], correctIndex: 0, explanation: "in advance: mua trước/đặt trước." },
+            { id: 20, passage: CLOZE_5, question: "Choose the correct word for (20):", options: ["A. problems", "B. advantages", "C. benefits", "D. solutions"], correctIndex: 0, explanation: "Hiện tượng nóng lên toàn cầu là một 'vấn đề' nghiêm trọng (problems)." },
+            { id: 21, passage: CLOZE_5, question: "Choose the correct word for (21):", options: ["A. rise", "B. drop", "C. fall", "D. stop"], correctIndex: 0, explanation: "Nhiệt độ trái đất tăng lên (rise)." },
+            { id: 22, passage: CLOZE_5, question: "Choose the correct word for (22):", options: ["A. frequent", "B. frequency", "C. frequently", "D. less"], correctIndex: 0, explanation: "Sau 'become more' cần tính từ (frequent - thường xuyên)." },
+            { id: 23, passage: CLOZE_5, question: "Choose the correct word for (23):", options: ["A. more", "B. less", "C. fewer", "D. little"], correctIndex: 0, explanation: "Cần trồng NHIỀU cây hơn (more)." },
+            { id: 24, passage: CLOZE_5, question: "Choose the correct word for (24):", options: ["A. to", "B. for", "C. in", "D. on"], correctIndex: 0, explanation: "act together TO save... (để làm gì)." },
+            { id: 25, passage: READING_5, question: "What is the passage mainly about?", options: ["A. The impacts of the Internet.", "B. How to write emails.", "C. Telephone history.", "D. Cyberbullying."], correctIndex: 0, explanation: "Đoạn văn nói về sự thay đổi do Internet mang lại (The impacts of the Internet)." },
+            { id: 26, passage: READING_5, question: "Before the Internet, communicating over long distances was _______.", options: ["A. slow and expensive", "B. fast and cheap", "C. impossible", "D. very easy"], correctIndex: 0, explanation: "Trong bài: 'communicating over long distances was slow and expensive'." },
+            { id: 27, passage: READING_5, question: "Today, the Internet connects people instantly through _______.", options: ["A. emails, social media, and video calls", "B. mail and landline telephones", "C. letters and postcards", "D. newspapers"], correctIndex: 0, explanation: "Trong bài: 'through emails, social media, and video calls'." },
+            { id: 28, passage: READING_5, question: "The word '<strong style=\"font-weight: bold; color: black;\">It</strong>' refers to _______.", options: ["A. The Internet", "B. mail", "C. social media", "D. information"], correctIndex: 0, explanation: "It has also transformed... -> Nó cũng đã thay đổi... (It = the Internet)." },
+            { id: 29, passage: READING_5, question: "The word '<strong style=\"font-weight: bold; color: black;\">vital</strong>' is closest in meaning to _______.", options: ["A. essential", "B. useless", "C. normal", "D. small"], correctIndex: 0, explanation: "vital = essential (quan trọng, thiết yếu)." },
+            { id: 30, question: "Choose the sentence closest in meaning:\n'I will go to the party,' he said.", options: ["A. He said he would go to the party.", "B. He said he will go to the party.", "C. He said he went to the party.", "D. He said he had gone to the party."], correctIndex: 0, explanation: "Lùi thì (will -> would)." },
+            { id: 31, question: "Choose the sentence closest in meaning:\nIt's a pity I don't have a computer.", options: ["A. I wish I had a computer.", "B. I wish I have a computer.", "C. I wish I didn't have a computer.", "D. I wish I had had a computer."], correctIndex: 0, explanation: "It's a pity (thật tiếc) = I wish (Tôi ước)." },
+            { id: 32, question: "Choose the sentence closest in meaning:\nThey built this school in 2000.", options: ["A. This school was built in 2000.", "B. This school is built in 2000.", "C. This school has been built in 2000.", "D. This school will be built in 2000."], correctIndex: 0, explanation: "Bị động quá khứ đơn (was built)." },
+            { id: 33, question: "Choose the sentence closest in meaning:\n'What are you doing?' she asked him.", options: ["A. She asked him what he was doing.", "B. She asked him what was he doing.", "C. She asked him what he is doing.", "D. She asked him what is he doing."], correctIndex: 0, explanation: "Tường thuật câu hỏi: lùi thì (am doing -> was doing), không đảo ngữ." },
+            { id: 34, question: "Choose the sentence closest in meaning:\nNo river in the world is longer than the Nile.", options: ["A. The Nile is the longest river in the world.", "B. The Nile is longer than no river.", "C. The Nile is as long as other rivers.", "D. The Nile is the shorter river."], correctIndex: 0, explanation: "Không sông nào dài hơn = Sông Nile dài nhất." },
+            { id: 35, question: "Choose the sentence closest in meaning:\nWe started learning English 4 years ago.", options: ["A. We have learned English for 4 years.", "B. We have learned English since 4 years.", "C. We learned English in 4 years.", "D. We haven't learned English for 4 years."], correctIndex: 0, explanation: "started + V-ing -> have V3/ed + for." },
+            { id: 36, question: "Choose the sentence that best combines the pair:\nShe was very tired. She went to bed early.", options: ["A. Because she was very tired, she went to bed early.", "B. Although she was very tired, she went to bed early.", "C. Despite she was very tired, she went to bed early.", "D. So she was very tired, she went to bed early."], correctIndex: 0, explanation: "Nguyên nhân - kết quả (Because)." },
+            { id: 37, question: "Choose the sentence that best combines the pair:\nI don't have enough money. I can't buy that car.", options: ["A. If I had enough money, I could buy that car.", "B. If I have enough money, I can buy that car.", "C. If I had had enough money, I could have bought that car.", "D. If I had enough money, I couldn't buy that car."], correctIndex: 0, explanation: "Câu điều kiện loại 2." },
+            { id: 38, question: "Choose the sentence that best combines the pair:\nThe laptop is very good. My father bought it yesterday.", options: ["A. The laptop which my father bought yesterday is very good.", "B. The laptop who my father bought yesterday is very good.", "C. The laptop which my father bought it yesterday is very good.", "D. My father bought the laptop which is very good yesterday."], correctIndex: 0, explanation: "Dùng which thay thế cho vật (The laptop), bỏ 'it' ở vế sau." },
+            { id: 39, question: "Choose the sentence that best combines the pair:\nIt rained heavily. They still played soccer.", options: ["A. Although it rained heavily, they still played soccer.", "B. Because it rained heavily, they still played soccer.", "C. Despite it rained heavily, they still played soccer.", "D. So it rained heavily, they still played soccer."], correctIndex: 0, explanation: "Quan hệ đối lập (Mặc dù - Although)." },
+            { id: 40, question: "Choose the sentence that best combines the pair:\nThe coffee is very hot. I can't drink it.", options: ["A. The coffee is so hot that I can't drink it.", "B. The coffee is too hot that I can't drink it.", "C. It is such hot coffee that I can't drink it.", "D. The coffee is enough hot for me to drink."], correctIndex: 0, explanation: "so + adj + that (quá nóng đến nỗi mà)." }
+        ];
+
+        const TEST_6_DATA = [
+            { id: 1, question: "Choose the word whose underlined part is pronounced differently:\nA. visit<u>ed</u> B. need<u>ed</u> C. want<u>ed</u> D. play<u>ed</u>", options: ["A. visit<u>ed</u>", "B. need<u>ed</u>", "C. want<u>ed</u>", "D. play<u>ed</u>"], correctIndex: 3, explanation: "played đọc là /d/, còn lại có tận cùng là t/d nên đọc là /ɪd/." },
+            { id: 2, question: "Choose the word whose underlined part is pronounced differently:\nA. th<u>i</u>nk B. d<u>i</u>ve C. f<u>i</u>nd D. m<u>i</u>nd", options: ["A. th<u>i</u>nk", "B. d<u>i</u>ve", "C. f<u>i</u>nd", "D. m<u>i</u>nd"], correctIndex: 0, explanation: "think đọc là /ɪ/, các từ còn lại đọc là /aɪ/." },
+            { id: 3, question: "Choose the correct answer:\nWe are looking forward _______ you soon.", options: ["A. to see", "B. to seeing", "C. seeing", "D. see"], correctIndex: 1, explanation: "look forward to + V-ing: mong đợi làm gì." },
+            { id: 4, question: "Choose the correct answer:\nHe _______ be a good student when he was young.", options: ["A. used to", "B. is used to", "C. gets used to", "D. uses to"], correctIndex: 0, explanation: "used to + V: đã từng làm gì trong quá khứ." },
+            { id: 5, question: "Choose the correct answer:\nIf it _______ tomorrow, we will stay at home.", options: ["A. rain", "B. rains", "C. rained", "D. will rain"], correctIndex: 1, explanation: "Câu ĐK loại 1, mệnh đề If chia hiện tại đơn (rains)." },
+            { id: 6, question: "Choose the correct answer:\nThe city _______ we spent our holiday is very beautiful.", options: ["A. which", "B. who", "C. where", "D. whom"], correctIndex: 2, explanation: "where thay thế cho trạng ngữ chỉ nơi chốn (The city)." },
+            { id: 7, question: "Choose the correct answer:\nThe house _______ in 1990.", options: ["A. built", "B. builds", "C. was built", "D. is built"], correctIndex: 2, explanation: "Bị động quá khứ đơn do có in 1990 (was built)." },
+            { id: 8, question: "Choose the correct answer:\nI enjoy _______ books in my free time.", options: ["A. read", "B. to read", "C. reading", "D. reads"], correctIndex: 2, explanation: "enjoy + V-ing: thích làm gì." },
+            { id: 9, question: "Choose the correct answer:\n_______ it was cold, we still went swimming.", options: ["A. Because", "B. So", "C. Therefore", "D. Although"], correctIndex: 3, explanation: "Mặc dù trời lạnh nhưng vẫn đi bơi (Although)." },
+            { id: 10, question: "Choose the correct answer:\nThis dress is _______ than that one.", options: ["A. beautiful", "B. more beautiful", "C. most beautiful", "D. as beautiful"], correctIndex: 1, explanation: "So sánh hơn với tính từ dài: more + adj + than." },
+            { id: 11, question: "Choose the correct answer:\nHe is a good student, _______?", options: ["A. is he", "B. isn't he", "C. does he", "D. doesn't he"], correctIndex: 1, explanation: "Câu hỏi đuôi: vế đầu khẳng định (is), vế sau phủ định (isn't)." },
+            { id: 12, question: "Choose the correct answer:\nWe don't go to school _______ Sunday.", options: ["A. in", "B. on", "C. at", "D. of"], correctIndex: 1, explanation: "Dùng giới từ 'on' trước các thứ trong tuần." },
+            { id: 13, question: "Choose the correct answer:\nThe city _______ we spent our holiday is very beautiful.", options: ["A. which", "B. who", "C. where", "D. whom"], correctIndex: 2, explanation: "where thay thế cho nơi chốn." },
+            { id: 14, question: "Choose the correct answer:\nHe _______ be a good student when he was young.", options: ["A. used to", "B. is used to", "C. gets used to", "D. uses to"], correctIndex: 0, explanation: "used to: đã từng." },
+            { id: 15, question: "Choose the best arrangement:\na. First, cut the vegetables.\nb. Here is how to make a salad.\nc. Enjoy your meal!\nd. See you next week.\ne. Second, mix them with the sauce.", options: ["A. b-a-e-c-d", "B. a-b-e-c-d", "C. b-e-a-c-d", "D. a-e-b-c-d"], correctIndex: 0, explanation: "Giới thiệu -> Bước 1 -> Bước 2 -> Chúc ngon miệng -> Chào." },
+            { id: 16, question: "Choose the best arrangement:\na. I'm looking for a pair of shoes.\nb. Can I help you?\nc. What size are you?\nd. Size 40, please.", options: ["A. b-a-c-d", "B. a-b-c-d", "C. b-c-a-d", "D. a-c-b-d"], correctIndex: 0, explanation: "Nhân viên hỏi (b) -> Khách trả lời (a) -> Hỏi size (c) -> Báo size (d)." },
+            { id: 17, passage: ANNOUNCEMENT_6, question: "Choose the correct option for (17):", options: ["A. variety", "B. various", "C. variously", "D. vary"], correctIndex: 0, explanation: "a wide variety of: đa dạng, nhiều loại." },
+            { id: 18, passage: ANNOUNCEMENT_6, question: "Choose the correct option for (18):", options: ["A. in", "B. on", "C. at", "D. of"], correctIndex: 0, explanation: "in the hall: ở trong hội trường." },
+            { id: 19, passage: ANNOUNCEMENT_6, question: "Choose the correct option for (19):", options: ["A. discount", "B. discounted", "C. discounting", "D. discounts"], correctIndex: 1, explanation: "at a discounted price: ở mức giá được giảm giá." },
+            { id: 20, passage: CLOZE_6, question: "Choose the correct word for (20):", options: ["A. benefit", "B. beneficial", "C. beneficially", "D. benefits"], correctIndex: 1, explanation: "Sau 'are very' cần tính từ (beneficial - có lợi)." },
+            { id: 21, passage: CLOZE_6, question: "Choose the correct word for (21):", options: ["A. build", "B. make", "C. do", "D. take"], correctIndex: 0, explanation: "build physical strength: rèn luyện/xây dựng thể lực." },
+            { id: 22, passage: CLOZE_6, question: "Choose the correct word for (22):", options: ["A. which", "B. who", "C. whom", "D. whose"], correctIndex: 1, explanation: "who thay thế cho người (teenagers) làm chủ ngữ." },
+            { id: 23, passage: CLOZE_6, question: "Choose the correct word for (23):", options: ["A. However", "B. In addition", "C. Therefore", "D. Although"], correctIndex: 1, explanation: "In addition: Thêm vào đó (bổ sung thêm lợi ích)." },
+            { id: 24, passage: CLOZE_6, question: "Choose the correct word for (24):", options: ["A. take", "B. participate", "C. join", "D. play"], correctIndex: 1, explanation: "participate IN: tham gia vào." },
+            { id: 25, passage: READING_6, question: "What is the main idea of the passage?", options: ["A. The history of chocolate.", "B. How to make chocolate.", "C. The Mayans and Aztecs.", "D. Sugar production."], correctIndex: 0, explanation: "Bài đọc nói về lịch sử của sô-cô-la." },
+            { id: 26, passage: READING_6, question: "Where is the cacao tree native to?", options: ["A. Central and South America", "B. Europe", "C. Asia", "D. Africa"], correctIndex: 0, explanation: "Trong bài: 'native to Central and South America'." },
+            { id: 27, passage: READING_6, question: "How did ancient civilizations consume chocolate?", options: ["A. As a bitter drink.", "B. As a sweet treat.", "C. With sugar.", "D. As solid bars."], correctIndex: 0, explanation: "Trong bài: 'consumed chocolate as a bitter drink'." },
+            { id: 28, passage: READING_6, question: "The word '<strong style=\"font-weight: bold; color: black;\">They</strong>' refers to _______.", options: ["A. Cacao beans", "B. Explorers", "C. Ancient civilizations", "D. Trees"], correctIndex: 2, explanation: "Ancient civilizations like the Mayans and Aztecs... They even used -> Họ (các nền văn minh) thậm chí đã dùng." },
+            { id: 29, passage: READING_6, question: "The word '<strong style=\"font-weight: bold; color: black;\">fascinating</strong>' is closest in meaning to _______.", options: ["A. interesting", "B. boring", "C. terrible", "D. sad"], correctIndex: 0, explanation: "fascinating = interesting (hấp dẫn, thú vị)." },
+            { id: 30, question: "Choose the sentence closest in meaning:\n'I will buy a new bike,' he said.", options: ["A. He said he would buy a new bike.", "B. He said he will buy a new bike.", "C. He said he bought a new bike.", "D. He said he had bought a new bike."], correctIndex: 0, explanation: "Câu tường thuật: lùi thì (will -> would)." },
+            { id: 31, question: "Choose the sentence closest in meaning:\nIt's a pity I can't speak French.", options: ["A. I wish I could speak French.", "B. I wish I can speak French.", "C. I wish I couldn't speak French.", "D. I wish I had spoken French."], correctIndex: 0, explanation: "Thật tiếc (It's a pity) = Câu điều ước (wish + could)." },
+            { id: 32, question: "Choose the sentence closest in meaning:\nThey planted these trees last year.", options: ["A. These trees were planted last year.", "B. These trees are planted last year.", "C. These trees have been planted last year.", "D. These trees will be planted last year."], correctIndex: 0, explanation: "Bị động thì QKĐ (were planted)." },
+            { id: 33, question: "Choose the sentence closest in meaning:\n'What is your name?' she asked him.", options: ["A. She asked him what his name was.", "B. She asked him what was his name.", "C. She asked him what his name is.", "D. She asked him what is his name."], correctIndex: 0, explanation: "Tường thuật: không đảo ngữ, lùi thì (is -> was), đổi ngôi." },
+            { id: 34, question: "Choose the sentence closest in meaning:\nNo mountain in the world is higher than Everest.", options: ["A. Everest is the highest mountain in the world.", "B. Everest is higher than no mountain.", "C. Everest is as high as other mountains.", "D. Everest is the shorter mountain."], correctIndex: 0, explanation: "Không núi nào cao hơn = Everest cao nhất." },
+            { id: 35, question: "Choose the sentence closest in meaning:\nWe started living here 10 years ago.", options: ["A. We have lived here for 10 years.", "B. We have lived here since 10 years.", "C. We lived here in 10 years.", "D. We haven't lived here for 10 years."], correctIndex: 0, explanation: "started V-ing + thời gian ago -> have/has V3/ed + for." },
+            { id: 36, question: "Choose the sentence that best combines the pair:\nThe test was very easy. We could do it quickly.", options: ["A. The test was so easy that we could do it quickly.", "B. The test was too easy that we could do it quickly.", "C. It was such easy test that we could do it quickly.", "D. The test was enough easy for us to do."], correctIndex: 0, explanation: "so + adj + that (quá dễ đến nỗi mà)." },
+            { id: 37, question: "Choose the sentence that best combines the pair:\nI don't have a car. I can't drive to work.", options: ["A. If I had a car, I could drive to work.", "B. If I have a car, I can drive to work.", "C. If I had had a car, I could have driven to work.", "D. If I had a car, I couldn't drive to work."], correctIndex: 0, explanation: "Câu điều kiện loại 2." },
+            { id: 38, question: "Choose the sentence that best combines the pair:\nThe woman is a nurse. She lives next door.", options: ["A. The woman who lives next door is a nurse.", "B. The woman which lives next door is a nurse.", "C. The woman whom lives next door is a nurse.", "D. The woman whose lives next door is a nurse."], correctIndex: 0, explanation: "who thay thế cho The woman (chủ ngữ người)." },
+            { id: 39, question: "Choose the sentence that best combines the pair:\nIt rained heavily. We still went to the park.", options: ["A. Although it rained heavily, we still went to the park.", "B. Because it rained heavily, we still went to the park.", "C. Despite it rained heavily, we still went to the park.", "D. So it rained heavily, we still went to the park."], correctIndex: 0, explanation: "Chỉ sự tương phản dùng Although." },
+            { id: 40, question: "Choose the sentence that best combines the pair:\nThe tea is very hot. I can't drink it.", options: ["A. The tea is so hot that I can't drink it.", "B. The tea is too hot that I can't drink it.", "C. It is such hot tea that I can't drink it.", "D. The tea is enough hot for me to drink."], correctIndex: 0, explanation: "so + adj + that (quá nóng đến nỗi mà)." }
+        ];
+
+        const TEST_7_DATA = [
+            { id: 1, question: "Choose the word whose underlined part is pronounced differently:\nA. miss<u>es</u> B. watch<u>es</u> C. bus<u>es</u> D. play<u>s</u>", options: ["A. miss<u>es</u>", "B. watch<u>es</u>", "C. bus<u>es</u>", "D. play<u>s</u>"], correctIndex: 3, explanation: "plays đọc là /z/, còn lại đọc là /ɪz/." },
+            { id: 2, question: "Choose the word whose underlined part is pronounced differently:\nA. h<u>ea</u>t B. b<u>ea</u>t C. s<u>ea</u>t D. br<u>ea</u>k", options: ["A. h<u>ea</u>t", "B. b<u>ea</u>t", "C. s<u>ea</u>t", "D. br<u>ea</u>k"], correctIndex: 3, explanation: "break đọc là /eɪ/, còn lại đọc là /i:/." },
+            { id: 3, question: "Choose the correct answer:\nI wish I _______ speak English fluently.", options: ["A. can", "B. could", "C. will", "D. am"], correctIndex: 1, explanation: "Câu điều ước: lùi thì (can -> could)." },
+            { id: 4, question: "Choose the correct answer:\nShe _______ here for 5 years.", options: ["A. works", "B. has worked", "C. worked", "D. is working"], correctIndex: 1, explanation: "for + khoảng thời gian -> HT hoàn thành (has worked)." },
+            { id: 5, question: "Choose the correct answer:\nThe new school _______ next year.", options: ["A. builds", "B. built", "C. is built", "D. will be built"], correctIndex: 3, explanation: "Bị động tương lai (will be built)." },
+            { id: 6, question: "Choose the correct answer:\nIf I _______ you, I would study harder.", options: ["A. am", "B. was", "C. were", "D. have been"], correctIndex: 2, explanation: "Câu ĐK loại 2, tobe luôn dùng 'were'." },
+            { id: 7, question: "Choose the correct answer:\nThe boy _______ is standing there is my brother.", options: ["A. who", "B. whom", "C. which", "D. whose"], correctIndex: 0, explanation: "who thay thế cho người làm chủ ngữ." },
+            { id: 8, question: "Choose the correct answer:\nThe movie was so _______ that I fell asleep.", options: ["A. bore", "B. bored", "C. boring", "D. boredom"], correctIndex: 2, explanation: "Tính từ đuôi -ing chỉ tính chất của sự vật (the movie)." },
+            { id: 9, question: "Choose the correct answer:\nWe didn't go out _______ it was raining.", options: ["A. because", "B. although", "C. so", "D. but"], correctIndex: 0, explanation: "because + Mệnh đề chỉ nguyên nhân." },
+            { id: 10, question: "Choose the correct answer:\nShe was born _______ 2005.", options: ["A. on", "B. in", "C. at", "D. of"], correctIndex: 1, explanation: "in + năm (in 2005)." },
+            { id: 11, question: "Choose the correct answer:\nHe decided to _______ smoking for his health.", options: ["A. give up", "B. turn on", "C. look after", "D. go on"], correctIndex: 0, explanation: "give up: từ bỏ." },
+            { id: 12, question: "Choose the correct answer:\nCan you give me some _______ about the trip?", options: ["A. inform", "B. information", "C. informative", "D. informally"], correctIndex: 1, explanation: "Sau 'some' cần danh từ không đếm được (information)." },
+            { id: 13, question: "Choose the correct answer:\nWe didn't go out _______ it was raining.", options: ["A. because", "B. although", "C. so", "D. but"], correctIndex: 0, explanation: "because + mệnh đề." },
+            { id: 14, question: "Choose the correct answer:\nShe was born _______ 2005.", options: ["A. on", "B. in", "C. at", "D. of"], correctIndex: 1, explanation: "in + năm." },
+            { id: 15, question: "Choose the best arrangement:\na. First, you need to register an account.\nb. Welcome to our website!\nc. Finally, you can start shopping.\nd. If you need help, call us.\ne. Second, browse the products.", options: ["A. b-a-e-c-d", "B. a-b-e-c-d", "C. b-e-a-c-d", "D. b-a-c-e-d"], correctIndex: 0, explanation: "Chào mừng -> Bước 1 -> Bước 2 -> Bước cuối -> Hỗ trợ." },
+            { id: 16, question: "Choose the best arrangement:\na. How much are they?\nb. Can I help you?\nc. They are 20 dollars.\nd. Yes, I want to buy these apples.", options: ["A. b-d-a-c", "B. a-b-c-d", "C. b-c-a-d", "D. a-d-b-c"], correctIndex: 0, explanation: "Người bán hỏi (b) -> Khách chọn (d) -> Khách hỏi giá (a) -> Báo giá (c)." },
+            { id: 17, passage: ANNOUNCEMENT_7, question: "Choose the correct option for (17):", options: ["A. interest", "B. interesting", "C. interested", "D. interestingly"], correctIndex: 2, explanation: "be interested in: thích thú với." },
+            { id: 18, passage: ANNOUNCEMENT_7, question: "Choose the correct option for (18):", options: ["A. in", "B. on", "C. at", "D. for"], correctIndex: 1, explanation: "on + tháng ngày (on November 15th)." },
+            { id: 19, passage: ANNOUNCEMENT_7, question: "Choose the correct option for (19):", options: ["A. before", "B. to", "C. of", "D. at"], correctIndex: 0, explanation: "before next Monday: trước thứ Hai tuần tới." },
+            { id: 20, passage: CLOZE_7, question: "Choose the correct word for (20):", options: ["A. use", "B. used", "C. using", "D. uses"], correctIndex: 1, explanation: "Bị động: is used (được sử dụng)." },
+            { id: 21, passage: CLOZE_7, question: "Choose the correct word for (21):", options: ["A. diagnose", "B. invent", "C. create", "D. make"], correctIndex: 0, explanation: "diagnose diseases: chẩn đoán bệnh." },
+            { id: 22, passage: CLOZE_7, question: "Choose the correct word for (22):", options: ["A. Therefore", "B. Because", "C. However", "D. Moreover"], correctIndex: 2, explanation: "Chỉ sự tương phản với các lợi ích trước đó (However - Tuy nhiên)." },
+            { id: 23, passage: CLOZE_7, question: "Choose the correct word for (23):", options: ["A. created", "B. destroyed", "C. done", "D. taken"], correctIndex: 0, explanation: "new ones will be created: những công việc mới sẽ được tạo ra." },
+            { id: 24, passage: CLOZE_7, question: "Choose the correct word for (24):", options: ["A. to", "B. for", "C. in", "D. with"], correctIndex: 1, explanation: "for a better future: cho một tương lai tốt đẹp hơn." },
+            { id: 25, passage: READING_7, question: "What is the main idea of the passage?", options: ["A. The importance of sleep.", "B. How to use electronic devices.", "C. Teenagers' hobbies.", "D. Heart disease."], correctIndex: 0, explanation: "Bài đọc nói về tầm quan trọng của giấc ngủ." },
+            { id: 26, passage: READING_7, question: "How many hours of sleep do teenagers need?", options: ["A. 8 to 10 hours", "B. 5 to 6 hours", "C. 10 to 12 hours", "D. 7 to 8 hours"], correctIndex: 0, explanation: "Trong bài: 'need about 8 to 10 hours of sleep'." },
+            { id: 27, passage: READING_7, question: "The word '<strong style=\"font-weight: bold; color: black;\">It</strong>' refers to _______.", options: ["A. Lack of sleep", "B. Brain", "C. Health", "D. School"], correctIndex: 0, explanation: "Lack of sleep can lead to serious problems. It affects... -> Việc thiếu ngủ có thể dẫn tới... Nó ảnh hưởng... (It = Lack of sleep)." },
+            { id: 28, passage: READING_7, question: "The word '<strong style=\"font-weight: bold; color: black;\">vital</strong>' is closest in meaning to _______.", options: ["A. essential", "B. bad", "C. unimportant", "D. optional"], correctIndex: 0, explanation: "vital = essential (thiết yếu, quan trọng)." },
+            { id: 29, passage: READING_7, question: "What is advised for a good night's sleep?", options: ["A. Avoid electronic devices before bed.", "B. Eat a heavy meal.", "C. Drink coffee.", "D. Sleep irregularly."], correctIndex: 0, explanation: "Trong bài: 'avoid using electronic devices... before bedtime'." },
+            { id: 30, question: "Choose the sentence closest in meaning:\n'I can swim,' he said.", options: ["A. He said he could swim.", "B. He said he can swim.", "C. He said he swims.", "D. He said he had swum."], correctIndex: 0, explanation: "Lùi thì: can -> could." },
+            { id: 31, question: "Choose the sentence closest in meaning:\nThey started playing soccer 2 hours ago.", options: ["A. They have played soccer for 2 hours.", "B. They have played soccer since 2 hours.", "C. They didn't play soccer for 2 hours.", "D. They have started playing soccer for 2 hours."], correctIndex: 0, explanation: "started V-ing -> have/has V3/ed + for." },
+            { id: 32, question: "Choose the sentence closest in meaning:\nSomebody stole my bike yesterday.", options: ["A. My bike was stolen yesterday.", "B. My bike is stolen yesterday.", "C. My bike has been stolen yesterday.", "D. My bike was steal yesterday."], correctIndex: 0, explanation: "Bị động quá khứ đơn (was stolen)." },
+            { id: 33, question: "Choose the sentence closest in meaning:\n'Are you tired?' she asked me.", options: ["A. She asked me if I was tired.", "B. She asked me if I am tired.", "C. She asked me if was I tired.", "D. She asked me if am I tired."], correctIndex: 0, explanation: "Tường thuật Yes/No: if/whether + S + V (lùi thì)." },
+            { id: 34, question: "Choose the sentence closest in meaning:\nIt is a good idea to bring an umbrella.", options: ["A. You should bring an umbrella.", "B. You must bring an umbrella.", "C. You shouldn't bring an umbrella.", "D. You can't bring an umbrella."], correctIndex: 0, explanation: "good idea = should (nên)." },
+            { id: 35, question: "Choose the sentence closest in meaning:\nNo one is more beautiful than Mary in the class.", options: ["A. Mary is the most beautiful in the class.", "B. Mary is more beautiful than no one.", "C. Mary is as beautiful as everyone.", "D. Mary is less beautiful than others."], correctIndex: 0, explanation: "Không ai xinh hơn = Xinh nhất (the most beautiful)." },
+            { id: 36, question: "Choose the sentence that best combines the pair:\nThe box was very heavy. He couldn't lift it.", options: ["A. The box was so heavy that he couldn't lift it.", "B. The box was too heavy that he couldn't lift it.", "C. It was such heavy box that he couldn't lift it.", "D. The box was enough heavy for him to lift."], correctIndex: 0, explanation: "so + adj + that." },
+            { id: 37, question: "Choose the sentence that best combines the pair:\nShe doesn't know the answer. She can't tell you.", options: ["A. If she knew the answer, she could tell you.", "B. If she knows the answer, she can tell you.", "C. If she had known the answer, she could have told you.", "D. If she knew the answer, she couldn't tell you."], correctIndex: 0, explanation: "Câu điều kiện loại 2 (trái hiện tại)." },
+            { id: 38, question: "Choose the sentence that best combines the pair:\nThe man is very friendly. He lives next door.", options: ["A. The man who lives next door is very friendly.", "B. The man which lives next door is very friendly.", "C. The man whom lives next door is very friendly.", "D. The man whose lives next door is very friendly."], correctIndex: 0, explanation: "who thay thế cho người làm chủ ngữ." },
+            { id: 39, question: "Choose the sentence that best combines the pair:\nIt was raining. They played football.", options: ["A. Although it was raining, they played football.", "B. Because it was raining, they played football.", "C. Despite it was raining, they played football.", "D. So it was raining, they played football."], correctIndex: 0, explanation: "Sự đối lập dùng Although." },
+            { id: 40, question: "Choose the sentence that best combines the pair:\nI don't have a big house. I can't invite a lot of friends.", options: ["A. I wish I had a big house so I could invite a lot of friends.", "B. I wish I have a big house so I can invite a lot of friends.", "C. If I have a big house, I can invite a lot of friends.", "D. I wish I had had a big house."], correctIndex: 0, explanation: "Câu điều ước trái với hiện tại (wish + QKĐ)." }
+        ];
+
+        const TEST_8_DATA = [
+            { id: 1, question: "Choose the word whose underlined part is pronounced differently:\nA. add<u>ed</u> B. need<u>ed</u> C. want<u>ed</u> D. look<u>ed</u>", options: ["A. add<u>ed</u>", "B. need<u>ed</u>", "C. want<u>ed</u>", "D. look<u>ed</u>"], correctIndex: 3, explanation: "looked đọc là /t/, còn lại đọc là /ɪd/." },
+            { id: 2, question: "Choose the word whose underlined part is pronounced differently:\nA. t<u>o</u>p B. h<u>o</u>t C. p<u>o</u>t D. m<u>o</u>re", options: ["A. t<u>o</u>p", "B. h<u>o</u>t", "C. p<u>o</u>t", "D. m<u>o</u>re"], correctIndex: 3, explanation: "more đọc là /ɔː/, còn lại đọc là /ɒ/." },
+            { id: 3, question: "Choose the correct answer:\nThey have been friends _______ 10 years.", options: ["A. for", "B. since", "C. in", "D. at"], correctIndex: 0, explanation: "for + khoảng thời gian (10 năm)." },
+            { id: 4, question: "Choose the correct answer:\nHe usually _______ up at 6 a.m.", options: ["A. gets", "B. get", "C. is getting", "D. got"], correctIndex: 0, explanation: "usually -> Thì hiện tại đơn, chủ ngữ số ít (gets)." },
+            { id: 5, question: "Choose the correct answer:\nA new mall _______ in the city center next year.", options: ["A. builds", "B. will be built", "C. built", "D. is building"], correctIndex: 1, explanation: "Bị động tương lai (will be built)." },
+            { id: 6, question: "Choose the correct answer:\nIf I _______ a bird, I would fly everywhere.", options: ["A. am", "B. was", "C. were", "D. be"], correctIndex: 2, explanation: "Câu ĐK loại 2 (giả định không có thật), tobe luôn là 'were'." },
+            { id: 7, question: "Choose the correct answer:\nThe girl _______ is singing is my sister.", options: ["A. who", "B. whom", "C. which", "D. whose"], correctIndex: 0, explanation: "who thay thế người làm chủ ngữ." },
+            { id: 8, question: "Choose the correct answer:\nEnglish is the _______ language in the world.", options: ["A. popular", "B. more popular", "C. most popular", "D. as popular"], correctIndex: 2, explanation: "So sánh nhất (the most popular)." },
+            { id: 9, question: "Choose the correct answer:\nI like him _______ he is very kind.", options: ["A. because", "B. although", "C. so", "D. but"], correctIndex: 0, explanation: "because chỉ nguyên nhân." },
+            { id: 10, question: "Choose the correct answer:\nHe is good _______ playing chess.", options: ["A. at", "B. in", "C. on", "D. about"], correctIndex: 0, explanation: "good at + V-ing: giỏi việc gì." },
+            { id: 11, question: "Choose the correct answer:\nDon't forget to _______ your coat. It's cold outside.", options: ["A. put on", "B. take off", "C. turn on", "D. look after"], correctIndex: 0, explanation: "put on: mặc vào." },
+            { id: 12, question: "Choose the correct answer:\nWe had a lot of _______ at the party.", options: ["A. funny", "B. fun", "C. funnily", "D. funs"], correctIndex: 1, explanation: "a lot of + N (fun - niềm vui)." },
+            { id: 13, question: "Choose the correct answer:\nI like him _______ he is very kind.", options: ["A. because", "B. although", "C. so", "D. but"], correctIndex: 0, explanation: "because chỉ nguyên nhân." },
+            { id: 14, question: "Choose the correct answer:\nHe is good _______ playing chess.", options: ["A. at", "B. in", "C. on", "D. about"], correctIndex: 0, explanation: "good at + V-ing." },
+            { id: 15, question: "Choose the best arrangement:\na. First, buy some fresh fruit.\nb. I will teach you how to make fruit juice.\nc. Enjoy your healthy drink!\nd. Bye for now.\ne. Second, blend it with ice.", options: ["A. b-a-e-c-d", "B. a-b-e-c-d", "C. b-e-a-c-d", "D. b-a-c-e-d"], correctIndex: 0, explanation: "Giới thiệu -> Bước 1 -> Bước 2 -> Chúc ngon miệng -> Chào." },
+            { id: 16, question: "Choose the best arrangement:\na. I want to send a letter.\nb. How can I help you?\nc. Here is a stamp for you.\nd. Let me weigh it.", options: ["A. b-a-d-c", "B. a-b-c-d", "C. b-c-a-d", "D. a-d-b-c"], correctIndex: 0, explanation: "Nhân viên bưu điện hỏi (b) -> Khách yêu cầu (a) -> Nhân viên cân (d) -> Đưa tem (c)." },
+            { id: 17, passage: ANNOUNCEMENT_8, question: "Choose the correct option for (17):", options: ["A. for", "B. at", "C. to", "D. on"], correctIndex: 0, explanation: "look for: tìm kiếm." },
+            { id: 18, passage: ANNOUNCEMENT_8, question: "Choose the correct option for (18):", options: ["A. hold", "B. holding", "C. held", "D. holds"], correctIndex: 2, explanation: "Bị động: will be + V3/ed (held)." },
+            { id: 19, passage: ANNOUNCEMENT_8, question: "Choose the correct option for (19):", options: ["A. in", "B. on", "C. at", "D. to"], correctIndex: 1, explanation: "on the website (trên trang web)." },
+            { id: 20, passage: CLOZE_8, question: "Choose the correct word for (20):", options: ["A. issue", "B. advantage", "C. benefit", "D. event"], correctIndex: 0, explanation: "serious issue: vấn đề nghiêm trọng." },
+            { id: 21, passage: CLOZE_8, question: "Choose the correct word for (21):", options: ["A. in", "B. into", "C. onto", "D. up"], correctIndex: 1, explanation: "dump into: xả/vứt vào trong (sông, đại dương)." },
+            { id: 22, passage: CLOZE_8, question: "Choose the correct word for (22):", options: ["A. protects", "B. saves", "C. threatens", "D. helps"], correctIndex: 2, explanation: "threatens aquatic life: đe dọa sinh vật dưới nước." },
+            { id: 23, passage: CLOZE_8, question: "Choose the correct word for (23):", options: ["A. Therefore", "B. Because", "C. Although", "D. But"], correctIndex: 0, explanation: "Therefore: Vì vậy (Các chính quyền địa phương đang áp dụng luật nghiêm khắc hơn)." },
+            { id: 24, passage: CLOZE_8, question: "Choose the correct word for (24):", options: ["A. to", "B. for", "C. with", "D. of"], correctIndex: 0, explanation: "take action TO protect: hành động để bảo vệ." },
+            { id: 25, passage: READING_8, question: "What is the main idea of the passage?", options: ["A. Overview of Ha Long Bay.", "B. How to catch fish.", "C. UNESCO history.", "D. Dragon legends."], correctIndex: 0, explanation: "Bài văn giới thiệu tổng quan về Vịnh Hạ Long." },
+            { id: 26, passage: READING_8, question: "What is Ha Long Bay known for?", options: ["A. Emerald waters and limestone islands.", "B. Big cities.", "C. High mountains.", "D. Desert."], correctIndex: 0, explanation: "Trong bài: 'known for its emerald waters and thousands of towering limestone islands'." },
+            { id: 27, passage: READING_8, question: "The word '<strong style=\"font-weight: bold; color: black;\">they</strong>' refers to _______.", options: ["A. islands", "B. dragons", "C. gods", "D. visitors"], correctIndex: 0, explanation: "Legend says that they were created by dragons... (they = the islands)." },
+            { id: 28, passage: READING_8, question: "The word '<strong style=\"font-weight: bold; color: black;\">towering</strong>' is closest in meaning to _______.", options: ["A. very tall", "B. very small", "C. flat", "D. deep"], correctIndex: 0, explanation: "towering = very tall (cao chót vót)." },
+            { id: 29, passage: READING_8, question: "What can visitors do in Ha Long Bay?", options: ["A. Take boat cruises.", "B. Ski on snow.", "C. Climb Everest.", "D. Hunt dragons."], correctIndex: 0, explanation: "Trong bài: 'Visitors can take boat cruises'." },
+            { id: 30, question: "Choose the sentence closest in meaning:\n'I have finished my work,' he said.", options: ["A. He said he had finished his work.", "B. He said he has finished his work.", "C. He said he finished his work.", "D. He said he will finish his work."], correctIndex: 0, explanation: "Lùi thì từ HTHT (have finished) về QKHT (had finished)." },
+            { id: 31, question: "Choose the sentence closest in meaning:\nThey started building the bridge 2 years ago.", options: ["A. They have built the bridge for 2 years.", "B. They have built the bridge since 2 years.", "C. They didn't build the bridge for 2 years.", "D. They build the bridge in 2 years."], correctIndex: 0, explanation: "started V-ing + thời gian + ago -> have V3/ed + for." },
+            { id: 32, question: "Choose the sentence closest in meaning:\nSomeone broke the window last night.", options: ["A. The window was broken last night.", "B. The window is broken last night.", "C. The window has been broken last night.", "D. The window will be broken last night."], correctIndex: 0, explanation: "Bị động quá khứ đơn (was broken)." },
+            { id: 33, question: "Choose the sentence closest in meaning:\n'What time is it?' she asked.", options: ["A. She asked what time it was.", "B. She asked what time was it.", "C. She asked what time it is.", "D. She asked what time is it."], correctIndex: 0, explanation: "Tường thuật câu hỏi: không đảo ngữ (it was), lùi thì." },
+            { id: 34, question: "Choose the sentence closest in meaning:\nNo one in the room is older than him.", options: ["A. He is the oldest in the room.", "B. He is older than no one.", "C. He is as old as everyone.", "D. He is the younger in the room."], correctIndex: 0, explanation: "Không ai già hơn = Già nhất." },
+            { id: 35, question: "Choose the sentence closest in meaning:\nIt's a pity I don't know her number.", options: ["A. I wish I knew her number.", "B. I wish I know her number.", "C. I wish I didn't know her number.", "D. I wish I had known her number."], correctIndex: 0, explanation: "It's a pity = I wish (ước trái hiện tại -> quá khứ đơn)." },
+            { id: 36, question: "Choose the sentence that best combines the pair:\nThe test was very long. I couldn't finish it.", options: ["A. The test was so long that I couldn't finish it.", "B. The test was too long that I couldn't finish it.", "C. It was such long test that I couldn't finish it.", "D. The test was enough long for me to finish."], correctIndex: 0, explanation: "so + adj + that." },
+            { id: 37, question: "Choose the sentence that best combines the pair:\nHe doesn't study hard. He gets bad marks.", options: ["A. If he studied hard, he wouldn't get bad marks.", "B. If he studies hard, he won't get bad marks.", "C. If he had studied hard, he wouldn't have got bad marks.", "D. If he studied hard, he would get bad marks."], correctIndex: 0, explanation: "Câu ĐK loại 2 (trái thực tế hiện tại)." },
+            { id: 38, question: "Choose the sentence that best combines the pair:\nThis is the book. I bought it yesterday.", options: ["A. This is the book which I bought yesterday.", "B. This is the book who I bought yesterday.", "C. This is the book which I bought it yesterday.", "D. I bought this book which is yesterday."], correctIndex: 0, explanation: "which thay thế vật (the book), bỏ 'it'." },
+            { id: 39, question: "Choose the sentence that best combines the pair:\nShe was sick. She still went to work.", options: ["A. Although she was sick, she still went to work.", "B. Because she was sick, she still went to work.", "C. Despite she was sick, she still went to work.", "D. So she was sick, she still went to work."], correctIndex: 0, explanation: "Sự đối lập dùng Although." },
+            { id: 40, question: "Choose the sentence that best combines the pair:\nThe music is very loud. I can't sleep.", options: ["A. The music is so loud that I can't sleep.", "B. The music is too loud that I can't sleep.", "C. It is such loud music that I can't sleep.", "D. The music is enough loud for me to sleep."], correctIndex: 0, explanation: "so + adj + that." }
+        ];
+
+        const TEST_9_DATA = [
+            { id: 1, question: "Choose the word whose underlined part is pronounced differently:\nA. miss<u>es</u> B. watch<u>es</u> C. brush<u>es</u> D. play<u>s</u>", options: ["A. miss<u>es</u>", "B. watch<u>es</u>", "C. brush<u>es</u>", "D. play<u>s</u>"], correctIndex: 3, explanation: "plays đọc là /z/, còn lại đọc là /ɪz/." },
+            { id: 2, question: "Choose the word whose underlined part is pronounced differently:\nA. m<u>i</u>nd B. b<u>i</u>nd C. k<u>i</u>nd D. w<u>i</u>nd", options: ["A. m<u>i</u>nd", "B. b<u>i</u>nd", "C. k<u>i</u>nd", "D. w<u>i</u>nd"], correctIndex: 3, explanation: "wind đọc là /ɪ/, còn lại đọc là /aɪ/." },
+            { id: 3, question: "Choose the correct answer:\nHe is very interested _______ learning English.", options: ["A. in", "B. on", "C. at", "D. with"], correctIndex: 0, explanation: "interested in: thích thú với." },
+            { id: 4, question: "Choose the correct answer:\nThey _______ a new house next year.", options: ["A. build", "B. will build", "C. have built", "D. built"], correctIndex: 1, explanation: "next year -> Tương lai đơn (will build)." },
+            { id: 5, question: "Choose the correct answer:\nThe bridge _______ in 2005.", options: ["A. built", "B. was built", "C. is built", "D. has built"], correctIndex: 1, explanation: "Bị động quá khứ đơn (was built)." },
+            { id: 6, question: "Choose the correct answer:\nIf it _______, we will not go camping.", options: ["A. rain", "B. rains", "C. rained", "D. will rain"], correctIndex: 1, explanation: "Câu ĐK loại 1 (rains)." },
+            { id: 7, question: "Choose the correct answer:\nThe man _______ you met yesterday is my uncle.", options: ["A. who", "B. whom", "C. which", "D. whose"], correctIndex: 1, explanation: "whom thay thế cho người làm tân ngữ (người mà bạn đã gặp)." },
+            { id: 8, question: "Choose the correct answer:\nShe speaks English _______ than I do.", options: ["A. good", "B. better", "C. best", "D. well"], correctIndex: 1, explanation: "So sánh hơn của 'well/good' là 'better'." },
+            { id: 9, question: "Choose the correct answer:\nWe didn't go out _______ the bad weather.", options: ["A. because", "B. because of", "C. although", "D. despite"], correctIndex: 1, explanation: "because of + cụm danh từ." },
+            { id: 10, question: "Choose the correct answer:\nHe was born _______ May 1st.", options: ["A. in", "B. on", "C. at", "D. of"], correctIndex: 1, explanation: "on + ngày tháng." },
+            { id: 11, question: "Choose the correct answer:\nDon't _______ up. You can do it!", options: ["A. give", "B. take", "C. make", "D. turn"], correctIndex: 0, explanation: "give up: từ bỏ." },
+            { id: 12, question: "Choose the correct answer:\nShe has a lot of _______ in her life.", options: ["A. happy", "B. happily", "C. happiness", "D. unhappy"], correctIndex: 2, explanation: "a lot of + N (happiness)." },
+            { id: 13, question: "Choose the correct answer:\nShe speaks English _______ than I do.", options: ["A. good", "B. better", "C. best", "D. well"], correctIndex: 1, explanation: "So sánh hơn (better)." },
+            { id: 14, question: "Choose the correct answer:\nDon't _______ up. You can do it!", options: ["A. give", "B. take", "C. make", "D. turn"], correctIndex: 0, explanation: "give up (từ bỏ)." },
+            { id: 15, question: "Choose the best arrangement:\na. First, connect the cable.\nb. This is how you use the projector.\nc. Finally, press the start button.\nd. Thank you.\ne. Second, turn on the power.", options: ["A. b-a-e-c-d", "B. a-b-e-c-d", "C. b-e-a-c-d", "D. a-e-b-c-d"], correctIndex: 0, explanation: "Giới thiệu -> Bước 1 -> Bước 2 -> Bước cuối -> Cảm ơn." },
+            { id: 16, question: "Choose the best arrangement:\na. Where is the post office?\nb. Excuse me.\nc. Go straight and turn left.\nd. Thank you so much.", options: ["A. b-a-c-d", "B. a-b-c-d", "C. b-c-a-d", "D. a-d-b-c"], correctIndex: 0, explanation: "Gây chú ý (b) -> Hỏi đường (a) -> Chỉ đường (c) -> Cảm ơn (d)." },
+            { id: 17, passage: ANNOUNCEMENT_9, question: "Choose the correct option for (17):", options: ["A. in", "B. on", "C. at", "D. for"], correctIndex: 1, explanation: "focus on: tập trung vào." },
+            { id: 18, passage: ANNOUNCEMENT_9, question: "Choose the correct option for (18):", options: ["A. which", "B. whom", "C. who", "D. whose"], correctIndex: 2, explanation: "who thay thế cho 'guest speaker' (chủ ngữ người)." },
+            { id: 19, passage: ANNOUNCEMENT_9, question: "Choose the correct option for (19):", options: ["A. to", "B. for", "C. in", "D. with"], correctIndex: 0, explanation: "to take notes: để ghi chú (mục đích)." },
+            { id: 20, passage: CLOZE_9, question: "Choose the correct word for (20):", options: ["A. on", "B. in", "C. at", "D. with"], correctIndex: 0, explanation: "rely on: phụ thuộc vào." },
+            { id: 21, passage: CLOZE_9, question: "Choose the correct word for (21):", options: ["A. made", "B. allowed", "C. let", "D. kept"], correctIndex: 1, explanation: "allow somebody to do something: cho phép ai làm gì." },
+            { id: 22, passage: CLOZE_9, question: "Choose the correct word for (22):", options: ["A. Because", "B. So", "C. Although", "D. But"], correctIndex: 2, explanation: "Sự đối lập (Although những điện thoại đầu tiên rất to, ngày nay chúng ta có điện thoại di động nhỏ gọn)." },
+            { id: 23, passage: CLOZE_9, question: "Choose the correct word for (23):", options: ["A. features", "B. materials", "C. shapes", "D. limits"], correctIndex: 0, explanation: "features: tính năng (ngoài gọi điện còn lướt web, chụp ảnh)." },
+            { id: 24, passage: CLOZE_9, question: "Choose the correct word for (24):", options: ["A. discover", "B. discoveries", "C. invent", "D. inventions"], correctIndex: 3, explanation: "Điện thoại là một trong những phát minh quan trọng nhất (inventions)." },
+            { id: 25, passage: READING_9, question: "What is the main idea of the passage?", options: ["A. Pros and cons of city life.", "B. Why people hate cities.", "C. How to build a city.", "D. Traffic jams."], correctIndex: 0, explanation: "Bài đọc nói về lợi ích và bất lợi của cuộc sống thành phố." },
+            { id: 26, passage: READING_9, question: "Which is a positive aspect of city life?", options: ["A. Better job opportunities.", "B. High cost of living.", "C. Traffic congestion.", "D. Air pollution."], correctIndex: 0, explanation: "Trong bài: 'cities offer better job opportunities'." },
+            { id: 27, passage: READING_9, question: "Why can city life be stressful?", options: ["A. High cost of living.", "B. Convenient transport.", "C. Good healthcare.", "D. Many cinemas."], correctIndex: 0, explanation: "Trong bài: 'The cost of living is often high'." },
+            { id: 28, passage: READING_9, question: "The word '<strong style=\"font-weight: bold; color: black;\">their</strong>' refers to _______.", options: ["A. residents", "B. cities", "C. challenges", "D. people"], correctIndex: 0, explanation: "...impact their health -> ảnh hưởng đến sức khỏe CỦA CƯ DÂN (their = residents)." },
+            { id: 29, passage: READING_9, question: "The word '<strong style=\"font-weight: bold; color: black;\">dynamic</strong>' is closest in meaning to _______.", options: ["A. active", "B. slow", "C. boring", "D. quiet"], correctIndex: 0, explanation: "dynamic = active (năng động, sôi động)." },
+            { id: 30, question: "Choose the sentence closest in meaning:\n'I will visit you tomorrow,' he said.", options: ["A. He said he would visit me the next day.", "B. He said he will visit me the next day.", "C. He said he would visit me tomorrow.", "D. He said he visited me the next day."], correctIndex: 0, explanation: "Lùi thì (will -> would), đổi trạng ngữ (tomorrow -> the next day)." },
+            { id: 31, question: "Choose the sentence closest in meaning:\nBecause it was raining, we stayed home.", options: ["A. Because of the rain, we stayed home.", "B. Because of it was raining, we stayed home.", "C. In spite of the rain, we stayed home.", "D. Because the rain, we stayed home."], correctIndex: 0, explanation: "Because + S + V -> Because of + N." },
+            { id: 32, question: "Choose the sentence closest in meaning:\nThey have just finished the project.", options: ["A. The project has just been finished.", "B. The project have just been finished.", "C. The project has just finished.", "D. The project had just been finished."], correctIndex: 0, explanation: "Bị động HTHT (has been finished)." },
+            { id: 33, question: "Choose the sentence closest in meaning:\nNo ocean is larger than the Pacific.", options: ["A. The Pacific is the largest ocean.", "B. The Pacific is larger than no ocean.", "C. The Pacific is as large as other oceans.", "D. The Pacific is the smaller ocean."], correctIndex: 0, explanation: "Không đại dương nào lớn hơn = Thái Bình Dương lớn nhất." },
+            { id: 34, question: "Choose the sentence closest in meaning:\nHe is too short to play basketball.", options: ["A. He is not tall enough to play basketball.", "B. He is short enough to play basketball.", "C. He is so short that he can play basketball.", "D. He is tall enough to play basketball."], correctIndex: 0, explanation: "Quá lùn = không đủ cao (not tall enough)." },
+            { id: 35, question: "Choose the sentence closest in meaning:\nWe last went to the cinema 3 months ago.", options: ["A. We haven't gone to the cinema for 3 months.", "B. We didn't go to the cinema for 3 months.", "C. We have gone to the cinema for 3 months.", "D. We haven't gone to the cinema since 3 months."], correctIndex: 0, explanation: "Lần cuối đi là 3 tháng trước = Đã không đi được 3 tháng." },
+            { id: 36, question: "Choose the sentence that best combines the pair:\nThe book was very interesting. I read it twice.", options: ["A. The book was so interesting that I read it twice.", "B. The book was too interesting that I read it twice.", "C. It was such interesting book that I read it twice.", "D. The book was enough interesting for me to read."], correctIndex: 0, explanation: "so + adj + that." },
+            { id: 37, question: "Choose the sentence that best combines the pair:\nShe doesn't have a map. She gets lost.", options: ["A. If she had a map, she wouldn't get lost.", "B. If she has a map, she won't get lost.", "C. If she had had a map, she wouldn't have got lost.", "D. If she had a map, she would get lost."], correctIndex: 0, explanation: "Câu ĐK loại 2." },
+            { id: 38, question: "Choose the sentence that best combines the pair:\nThis is the watch. I bought it in Paris.", options: ["A. This is the watch which I bought in Paris.", "B. This is the watch who I bought in Paris.", "C. This is the watch which I bought it in Paris.", "D. I bought this watch which is in Paris."], correctIndex: 0, explanation: "which thay thế vật, bỏ it." },
+            { id: 39, question: "Choose the sentence that best combines the pair:\nHe was tired. He still finished the work.", options: ["A. Although he was tired, he still finished the work.", "B. Because he was tired, he still finished the work.", "C. Despite he was tired, he still finished the work.", "D. So he was tired, he still finished the work."], correctIndex: 0, explanation: "Mặc dù mệt nhưng vẫn làm xong (Although)." },
+            { id: 40, question: "Choose the sentence that best combines the pair:\nI don't know her phone number. I can't call her.", options: ["A. I wish I knew her phone number to call her.", "B. I wish I know her phone number to call her.", "C. I wish I had known her phone number.", "D. If I know her phone number, I can call her."], correctIndex: 0, explanation: "Câu ước trái hiện tại (wish + QKĐ)." }
+        ];
+
+        const TEST_10_DATA = [
+            { id: 1, question: "Choose the word whose underlined part is pronounced differently:\nA. look<u>ed</u> B. watch<u>ed</u> C. stopp<u>ed</u> D. play<u>ed</u>", options: ["A. look<u>ed</u>", "B. watch<u>ed</u>", "C. stopp<u>ed</u>", "D. play<u>ed</u>"], correctIndex: 3, explanation: "played đọc là /d/, còn lại đọc là /t/." },
+            { id: 2, question: "Choose the word whose underlined part is pronounced differently:\nA. s<u>ea</u> B. t<u>ea</u> C. m<u>ea</u>t D. br<u>ea</u>k", options: ["A. s<u>ea</u>", "B. t<u>ea</u>", "C. m<u>ea</u>t", "D. br<u>ea</u>k"], correctIndex: 3, explanation: "break đọc là /eɪ/, còn lại đọc là /i:/." },
+            { id: 3, question: "Choose the correct answer:\nHe is looking forward _______ seeing his parents.", options: ["A. to", "B. at", "C. on", "D. in"], correctIndex: 0, explanation: "look forward to + V-ing." },
+            { id: 4, question: "Choose the correct answer:\nThey _______ together since 2010.", options: ["A. work", "B. are working", "C. have worked", "D. worked"], correctIndex: 2, explanation: "since 2010 -> HT hoàn thành (have worked)." },
+            { id: 5, question: "Choose the correct answer:\nThe flowers _______ every morning.", options: ["A. water", "B. are watered", "C. is watered", "D. watered"], correctIndex: 1, explanation: "Bị động hiện tại đơn (are watered)." },
+            { id: 6, question: "Choose the correct answer:\nIf I _______ a lot of money, I would travel the world.", options: ["A. have", "B. had", "C. will have", "D. have had"], correctIndex: 1, explanation: "Câu ĐK loại 2 (had)." },
+            { id: 7, question: "Choose the correct answer:\nThe woman _______ you saw yesterday is my aunt.", options: ["A. who", "B. whom", "C. which", "D. whose"], correctIndex: 1, explanation: "whom thay thế cho người làm tân ngữ." },
+            { id: 8, question: "Choose the correct answer:\nThis test is _______ than the last one.", options: ["A. easy", "B. easier", "C. easiest", "D. more easy"], correctIndex: 1, explanation: "So sánh hơn của tính từ ngắn (easier)." },
+            { id: 9, question: "Choose the correct answer:\nWe went to bed early _______ we were tired.", options: ["A. because", "B. although", "C. so", "D. but"], correctIndex: 0, explanation: "Chỉ nguyên nhân (because)." },
+            { id: 10, question: "Choose the correct answer:\nThe meeting will start _______ 8 o'clock.", options: ["A. on", "B. in", "C. at", "D. of"], correctIndex: 2, explanation: "at + giờ cụ thể." },
+            { id: 11, question: "Choose the correct answer:\nPlease _______ your shoes before coming in.", options: ["A. put on", "B. take off", "C. turn on", "D. look after"], correctIndex: 1, explanation: "take off: cởi ra." },
+            { id: 12, question: "Choose the correct answer:\nWe need some _______ about the project.", options: ["A. inform", "B. information", "C. informative", "D. informally"], correctIndex: 1, explanation: "Sau 'some' cần danh từ (information)." },
+            { id: 13, question: "Choose the correct answer:\nThe meeting will start _______ 8 o'clock.", options: ["A. on", "B. in", "C. at", "D. of"], correctIndex: 2, explanation: "at + giờ cụ thể." },
+            { id: 14, question: "Choose the correct answer:\nWe need some _______ about the project.", options: ["A. inform", "B. information", "C. informative", "D. informally"], correctIndex: 1, explanation: "cần danh từ (information)." },
+            { id: 15, question: "Choose the best arrangement:\na. First, mix the flour and water.\nb. Here is the recipe for the cake.\nc. Finally, bake it for 30 minutes.\nd. Enjoy your cake!\ne. Second, add sugar and eggs.", options: ["A. b-a-e-c-d", "B. a-b-e-c-d", "C. b-e-a-c-d", "D. a-e-b-c-d"], correctIndex: 0, explanation: "Giới thiệu -> Bước 1 -> Bước 2 -> Bước cuối -> Chúc ngon miệng." },
+            { id: 16, question: "Choose the best arrangement:\na. Can I see the menu, please?\nb. Welcome to our restaurant.\nc. I'll have a steak, please.\nd. Here you are. What would you like?", options: ["A. b-a-d-c", "B. a-b-c-d", "C. b-c-a-d", "D. a-d-b-c"], correctIndex: 0, explanation: "Chào (b) -> Khách xin menu (a) -> Phục vụ đưa menu và hỏi (d) -> Khách gọi (c)." },
+            { id: 17, passage: ANNOUNCEMENT_10, question: "Choose the correct option for (17):", options: ["A. for", "B. to", "C. of", "D. with"], correctIndex: 0, explanation: "raise funds for: gây quỹ cho." },
+            { id: 18, passage: ANNOUNCEMENT_10, question: "Choose the correct option for (18):", options: ["A. in", "B. on", "C. at", "D. by"], correctIndex: 1, explanation: "on + các thứ trong tuần (on Sunday morning)." },
+            { id: 19, passage: ANNOUNCEMENT_10, question: "Choose the correct option for (19):", options: ["A. to", "B. for", "C. in", "D. with"], correctIndex: 0, explanation: "invite somebody to do something: mời ai làm gì." },
+            { id: 20, passage: CLOZE_10, question: "Choose the correct word for (20):", options: ["A. benefits", "B. harms", "C. losses", "D. risks"], correctIndex: 0, explanation: "Chơi nhạc cụ mang lại nhiều 'lợi ích' (benefits)." },
+            { id: 21, passage: CLOZE_10, question: "Choose the correct word for (21):", options: ["A. increase", "B. relieve", "C. make", "D. do"], correctIndex: 1, explanation: "relieve stress: giảm căng thẳng." },
+            { id: 22, passage: CLOZE_10, question: "Choose the correct word for (22):", options: ["A. Because", "B. Moreover", "C. However", "D. Although"], correctIndex: 1, explanation: "Moreover: Hơn nữa (bổ sung thêm lợi ích học tính kỷ luật)." },
+            { id: 23, passage: CLOZE_10, question: "Choose the correct word for (23):", options: ["A. Whether", "B. If", "C. Unless", "D. Because"], correctIndex: 0, explanation: "Whether you are young or old: Dù bạn trẻ hay già." },
+            { id: 24, passage: CLOZE_10, question: "Choose the correct word for (24):", options: ["A. take", "B. get", "C. put", "D. turn"], correctIndex: 0, explanation: "take up: bắt đầu một sở thích mới." },
+            { id: 25, passage: READING_10, question: "What is the main idea of the passage?", options: ["A. Overview of the Great Wall of China.", "B. How to build a wall.", "C. Chinese Dynasties.", "D. Tourist attractions."], correctIndex: 0, explanation: "Bài đọc cung cấp cái nhìn tổng quan về Vạn Lý Trường Thành." },
+            { id: 26, passage: READING_10, question: "How long does the wall stretch?", options: ["A. Over 13,000 miles.", "B. 1,300 miles.", "C. 3,000 miles.", "D. 130 miles."], correctIndex: 0, explanation: "Trong bài: 'stretches over 13,000 miles'." },
+            { id: 27, passage: READING_10, question: "Why was it originally built?", options: ["A. To protect from invasions.", "B. To attract tourists.", "C. To show power.", "D. To divide the country."], correctIndex: 0, explanation: "Trong bài: 'protect the Chinese Empire from nomadic invasions'." },
+            { id: 28, passage: READING_10, question: "The word '<strong style=\"font-weight: bold; color: black;\">it</strong>' refers to _______.", options: ["A. The Great Wall", "B. history", "C. tourist", "D. scale"], correctIndex: 0, explanation: "Today, it is a major tourist attraction... -> Ngày nay NÓ là một điểm du lịch (it = Bức tường/The Great Wall)." },
+            { id: 29, passage: READING_10, question: "The word '<strong style=\"font-weight: bold; color: black;\">remarkable</strong>' is closest in meaning to _______.", options: ["A. amazing", "B. normal", "C. ugly", "D. invisible"], correctIndex: 0, explanation: "remarkable = amazing (đáng chú ý, tuyệt vời, kinh ngạc)." },
+            { id: 30, question: "Choose the sentence closest in meaning:\n'I can play the piano,' she said.", options: ["A. She said she could play the piano.", "B. She said she can play the piano.", "C. She said she plays the piano.", "D. She said she had played the piano."], correctIndex: 0, explanation: "Lùi thì (can -> could)." },
+            { id: 31, question: "Choose the sentence closest in meaning:\nBecause of the rain, we didn't go out.", options: ["A. Because it rained, we didn't go out.", "B. Because of it rained, we didn't go out.", "C. In spite of the rain, we didn't go out.", "D. Because the rain, we didn't go out."], correctIndex: 0, explanation: "Because of + Cụm danh từ = Because + Mệnh đề (it rained)." },
+            { id: 32, question: "Choose the sentence closest in meaning:\nSomebody has cleaned the room.", options: ["A. The room has been cleaned.", "B. The room have been cleaned.", "C. The room has cleaned.", "D. The room had been cleaned."], correctIndex: 0, explanation: "Bị động HTHT (has been cleaned)." },
+            { id: 33, question: "Choose the sentence closest in meaning:\nHe is the tallest boy in the class.", options: ["A. No one in the class is taller than him.", "B. He is taller than no one.", "C. Everyone is taller than him.", "D. He is less tall than others."], correctIndex: 0, explanation: "Cao nhất = Không ai cao hơn." },
+            { id: 34, question: "Choose the sentence closest in meaning:\nHe is too young to drive a car.", options: ["A. He is not old enough to drive a car.", "B. He is young enough to drive a car.", "C. He is so young that he can drive a car.", "D. He is old enough to drive a car."], correctIndex: 0, explanation: "too young = not old enough." },
+            { id: 35, question: "Choose the sentence closest in meaning:\nI last saw her 2 years ago.", options: ["A. I haven't seen her for 2 years.", "B. I didn't see her for 2 years.", "C. I have seen her for 2 years.", "D. I haven't seen her since 2 years."], correctIndex: 0, explanation: "Lần cuối gặp 2 năm trước = Đã 2 năm không gặp." },
+            { id: 36, question: "Choose the sentence that best combines the pair:\nThe house was very expensive. We couldn't buy it.", options: ["A. The house was so expensive that we couldn't buy it.", "B. The house was too expensive that we couldn't buy it.", "C. It was such expensive house that we couldn't buy it.", "D. The house was enough expensive for us to buy."], correctIndex: 0, explanation: "so + adj + that (quá đắt đến nỗi mà)." },
+            { id: 37, question: "Choose the sentence that best combines the pair:\nShe doesn't have a bike. She walks to school.", options: ["A. If she had a bike, she wouldn't walk to school.", "B. If she has a bike, she won't walk to school.", "C. If she had had a bike, she wouldn't have walked to school.", "D. If she had a bike, she would walk to school."], correctIndex: 0, explanation: "Câu ĐK loại 2 (trái sự thật hiện tại)." },
+            { id: 38, question: "Choose the sentence that best combines the pair:\nThe man is very kind. He lives next door.", options: ["A. The man who lives next door is very kind.", "B. The man which lives next door is very kind.", "C. The man whom lives next door is very kind.", "D. The man whose lives next door is very kind."], correctIndex: 0, explanation: "who thay thế cho The man làm chủ ngữ." },
+            { id: 39, question: "Choose the sentence that best combines the pair:\nIt rained heavily. We still went to the park.", options: ["A. Although it rained heavily, we still went to the park.", "B. Because it rained heavily, we still went to the park.", "C. Despite it rained heavily, we still went to the park.", "D. So it rained heavily, we still went to the park."], correctIndex: 0, explanation: "Sự đối lập dùng Although." },
+            { id: 40, question: "Choose the sentence that best combines the pair:\nI don't know his address. I can't write to him.", options: ["A. I wish I knew his address to write to him.", "B. I wish I know his address to write to him.", "C. I wish I had known his address.", "D. If I know his address, I can write to him."], correctIndex: 0, explanation: "Câu ước trái hiện tại (wish + QKĐ)." }
+        ];
+
+        const ALL_TESTS = Array.from({ length: 20 }, (_, i) => {
+            let data = [];
+            if (i === 0) data = TEST_1_DATA;
+            if (i === 1) data = TEST_2_DATA;
+            if (i === 2) data = TEST_3_DATA;
+            if (i === 3) data = TEST_4_DATA;
+            if (i === 4) data = TEST_5_DATA;
+            if (i === 5) data = TEST_6_DATA;
+            if (i === 6) data = TEST_7_DATA;
+            if (i === 7) data = TEST_8_DATA;
+            if (i === 8) data = TEST_9_DATA;
+            if (i === 9) data = TEST_10_DATA;
+
+            return {
+                id: `de${i + 1}`,
+                title: `Đề thi số ${i + 1}`,
+                description: i < 10 ? "40 câu trắc nghiệm - Đã cập nhật Gạch chân & Đồng/Trái nghĩa" : "Đang chờ cập nhật...",
+                isReady: i < 10,
+                data: data
+            };
+        });
+
+        // ==========================================
+        // COMPONENT CHÍNH CỦA ỨNG DỤNG
+        // ==========================================
+        function EnglishQuizApp() {
+            const [currentScreen, setCurrentScreen] = useState('home');
+            const [selectedTestId, setSelectedTestId] = useState(null);
+            
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [userAnswers, setUserAnswers] = useState([]);
+            const [selectedOption, setSelectedOption] = useState(null);
+            const [activeTestData, setActiveTestData] = useState([]);
+            const [showFullTest, setShowFullTest] = useState(false);
+
+            const activeTest = ALL_TESTS.find(t => t.id === selectedTestId);
+            const testData = activeTest?.data || [];
+
+            const handleSelectTest = (testId) => {
+                const test = ALL_TESTS.find(t => t.id === testId);
+                if (!test.isReady) {
+                    alert("Đề này đang trong quá trình biên soạn. Vui lòng chọn các Đề từ 1-10 để luyện tập nhé!");
+                    return;
+                }
+                setSelectedTestId(testId);
+                setCurrentScreen('intro');
+            };
+
+            const startGame = () => {
+                const randomizedData = testData.map(q => {
+                    // Dùng regex để bóc tách các option (Loại bỏ A. B. C. D. ở đầu)
+                    const getCleanText = (str) => str.replace(/^[A-D]\.\s*/, '');
+                    const correctText = getCleanText(q.options[q.correctIndex]);
+                    const cleanOptions = q.options.map(getCleanText);
+                    
+                    let shuffled = [...cleanOptions];
+                    for (let i = shuffled.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                    }
+                    
+                    const newCorrectIndex = shuffled.indexOf(correctText);
+                    const finalOptions = shuffled.map((opt, i) => `${String.fromCharCode(65 + i)}. ${opt}`);
+                    
+                    return {
+                        ...q,
+                        options: finalOptions,
+                        correctIndex: newCorrectIndex
+                    };
+                });
+
+                setActiveTestData(randomizedData);
+                setCurrentScreen('playing');
+                setCurrentIndex(0);
+                setUserAnswers(Array(testData.length).fill(null));
+                setSelectedOption(null);
+            };
+
+            const handleOptionSelect = (index) => {
+                setSelectedOption(index);
+                const newAnswers = [...userAnswers];
+                newAnswers[currentIndex] = index;
+                setUserAnswers(newAnswers);
+            };
+
+            const handleNextQuestion = () => {
+                if (currentIndex < activeTestData.length - 1) {
+                    const nextIndex = currentIndex + 1;
+                    setCurrentIndex(nextIndex);
+                    setSelectedOption(userAnswers[nextIndex]); 
+                } else {
+                    setCurrentScreen('result');
+                }
+            };
+
+            const handlePrevQuestion = () => {
+                if (currentIndex > 0) {
+                    const prevIndex = currentIndex - 1;
+                    setCurrentIndex(prevIndex);
+                    setSelectedOption(userAnswers[prevIndex]);
+                }
+            };
+
+            const calculateScore = () => {
+                let score = 0;
+                userAnswers.forEach((ans, index) => {
+                    if (ans === activeTestData[index].correctIndex) score++;
+                });
+                return score;
+            };
+
+            const goHome = () => {
+                setCurrentScreen('home');
+                setSelectedTestId(null);
+            };
+
+            if (currentScreen === 'home') {
+                return (
+                    <div className="min-h-screen p-6 font-sans">
+                        <div className="max-w-5xl mx-auto">
+                            <div className="text-center mb-10 mt-6">
+                                <h1 className="text-3xl md:text-4xl font-extrabold text-blue-800 mb-3 flex items-center justify-center gap-3">
+                                    <Award className="text-blue-600" size={40} />
+                                    Luyện Thi Vào 10 - Form Hải Phòng
+                                </h1>
+                                <p className="text-slate-600 text-lg">Hệ thống 10 Đề Thi Thử chuẩn cấu trúc (40 câu/đề) - 1 File HTML</p>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                {ALL_TESTS.map((test) => (
+                                    <button
+                                        key={test.id}
+                                        onClick={() => handleSelectTest(test.id)}
+                                        className={`relative overflow-hidden p-6 rounded-2xl border-2 text-left transition-all group 
+                                            ${test.isReady 
+                                                ? 'bg-white border-blue-200 hover:border-blue-500 hover:shadow-lg cursor-pointer' 
+                                                : 'bg-slate-200 border-slate-300 opacity-70 cursor-not-allowed'}`}
+                                    >
+                                        <div className="flex justify-between items-start mb-2">
+                                            <h3 className={`font-bold text-xl ${test.isReady ? 'text-blue-800' : 'text-slate-500'}`}>
+                                                {test.title}
+                                            </h3>
+                                            {test.isReady ? (
+                                                <BookOpen className="text-blue-500 opacity-50 group-hover:opacity-100 transition-opacity" size={24} />
+                                            ) : (
+                                                <Lock className="text-slate-400" size={20} />
+                                            )}
+                                        </div>
+                                        <p className={`text-sm ${test.isReady ? 'text-slate-500' : 'text-slate-400'}`}>
+                                            {test.description}
+                                        </p>
+                                        {test.isReady && (
+                                            <div className="mt-4 inline-flex items-center text-sm font-semibold text-blue-600">
+                                                Bắt đầu làm bài <ArrowRight size={16} className="ml-1 group-hover:translate-x-1 transition-transform" />
+                                            </div>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (currentScreen === 'intro') {
+                return (
+                    <div className="min-h-screen flex flex-col items-center justify-center p-4 font-sans">
+                        <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden text-center p-8">
+                            <button onClick={goHome} className="text-slate-400 hover:text-slate-600 mb-6 flex items-center text-sm font-medium transition-colors">
+                                <ChevronLeft size={16} className="mr-1" /> Trở lại danh sách
+                            </button>
+                            
+                            <div className="w-20 h-20 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <BookOpen size={40} />
+                            </div>
+                            <h1 className="text-2xl font-bold text-slate-800 mb-2">{activeTest.title}</h1>
+                            <p className="text-slate-500 mb-4">
+                                Đề kiểm tra gồm {testData.length} câu hỏi trắc nghiệm.<br/>Đã cập nhật đúng cấu trúc 100% của đề tham khảo Hải Phòng.
+                            </p>
+                            <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm p-3 rounded-lg mb-8 text-left">
+                                <strong>Lưu ý:</strong> Bạn có thể quay lại câu trước để đổi đáp án bất cứ lúc nào. Kết quả và giải thích chi tiết sẽ hiện ra sau khi nộp bài.
+                            </div>
+                            <button 
+                                onClick={startGame}
+                                className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition-all active:scale-95 shadow-md"
+                            >
+                                <Play size={20} className="fill-current" /> Bắt đầu làm bài
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (currentScreen === 'playing') {
+                const currentQuestion = activeTestData[currentIndex];
+                const progress = ((currentIndex + 1) / activeTestData.length) * 100;
+
+                return (
+                    <div className="min-h-screen flex flex-col items-center py-8 p-4 font-sans relative">
+                        {showFullTest && (
+                            <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+                                <div className="bg-white w-full max-w-4xl h-[95vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+                                    <div className="flex justify-between items-center p-4 border-b bg-slate-50">
+                                        <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                                            <FileText className="text-blue-600" /> Tờ đề thi: {activeTest.title}
+                                        </h2>
+                                        <button onClick={() => setShowFullTest(false)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors">
+                                            <X size={24} />
+                                        </button>
+                                    </div>
+                                    <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-white">
+                                        {activeTestData.map((q, idx) => {
+                                            const showPassage = q.passage && (idx === 0 || activeTestData[idx - 1].passage !== q.passage);
+                                            return (
+                                                <div key={idx} className="mb-8 border-b border-slate-100 pb-6 last:border-0">
+                                                    {showPassage && (
+                                                        <div 
+                                                            className="bg-indigo-50/50 p-5 rounded-xl border border-indigo-100 mb-5 whitespace-pre-line text-justify text-slate-700 leading-relaxed font-medium"
+                                                            dangerouslySetInnerHTML={{ __html: q.passage.replace(/\n/g, '<br/>') }}
+                                                        />
+                                                    )}
+                                                    <div 
+                                                        className="font-semibold text-slate-800 mb-3 text-[15px] sm:text-base leading-relaxed"
+                                                        dangerouslySetInnerHTML={{ __html: `<span class="text-blue-600 mr-1">Câu ${idx + 1}.</span> ${q.question.replace(/\n/g, '<br/>')}` }}
+                                                    />
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 pl-0 sm:pl-6 text-slate-700 text-sm sm:text-base">
+                                                        {q.options.map((opt, i) => (
+                                                            <div key={i} className="py-1" dangerouslySetInnerHTML={{ __html: opt }} />
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
+                                    <div className="p-4 border-t bg-slate-50 flex justify-end">
+                                        <button onClick={() => setShowFullTest(false)} className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-semibold transition-colors active:scale-95 shadow-sm flex items-center gap-2">
+                                            <CheckCircle2 size={20} /> Đóng và tiếp tục làm bài
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="max-w-3xl w-full">
+                            <div className="flex justify-between items-center mb-4 px-2">
+                                <button onClick={goHome} className="text-slate-400 hover:text-slate-600 flex items-center text-sm font-medium transition-colors">
+                                    <Home size={16} className="mr-1" /> Thoát
+                                </button>
+                                <div className="flex items-center gap-3 sm:gap-4">
+                                    <button onClick={() => setShowFullTest(true)} className="text-blue-700 hover:text-blue-800 flex items-center text-sm font-bold bg-blue-100 hover:bg-blue-200 px-3 py-1.5 rounded-lg transition-all active:scale-95 shadow-sm">
+                                        <FileText size={16} className="mr-1" /> Xem toàn đề
+                                    </button>
+                                    <span className="font-semibold text-slate-500 hidden sm:inline">{activeTest.title} - Câu {currentIndex + 1} / {activeTestData.length}</span>
+                                    <span className="font-semibold text-slate-500 sm:hidden">{currentIndex + 1}/{activeTestData.length}</span>
+                                </div>
+                            </div>
+                            
+                            <div className="w-full bg-slate-200 h-2 rounded-full mb-8 overflow-hidden">
+                                <div className="bg-blue-500 h-full transition-all duration-300 ease-out" style={{ width: `${progress}%` }}></div>
+                            </div>
+
+                            {currentQuestion.passage && (
+                                <div className="bg-indigo-50/70 rounded-2xl shadow-sm p-5 md:p-7 mb-6 border border-indigo-100">
+                                    <div className="flex items-center gap-2 mb-3 text-indigo-800 font-semibold">
+                                        <BookOpen size={20} />
+                                        <h3>Đọc đoạn văn sau và trả lời câu hỏi:</h3>
+                                    </div>
+                                    <p 
+                                        className="text-slate-700 leading-relaxed text-[15px] md:text-base text-justify font-medium"
+                                        dangerouslySetInnerHTML={{ __html: currentQuestion.passage.replace(/\n/g, '<br/>') }}
+                                    />
+                                </div>
+                            )}
+
+                            <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8 mb-6 border border-slate-100">
+                                <h2 
+                                    className="text-lg md:text-xl font-medium text-slate-800 mb-8 leading-relaxed"
+                                    dangerouslySetInnerHTML={{ __html: `<span class="font-bold text-blue-600 mr-2">Q${currentIndex + 1}.</span> ${currentQuestion.question.replace(/\n/g, '<br/>')}` }}
+                                />
+
+                                <div className="flex flex-col gap-3">
+                                    {currentQuestion.options.map((option, idx) => (
+                                        <button
+                                            key={idx}
+                                            onClick={() => handleOptionSelect(idx)}
+                                            className={`text-left p-4 rounded-xl border-2 transition-all ${
+                                                selectedOption === idx 
+                                                    ? 'border-blue-500 bg-blue-50 text-blue-700 shadow-sm' 
+                                                    : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'
+                                            }`}
+                                        >
+                                            <span className="font-medium text-base md:text-lg" dangerouslySetInnerHTML={{ __html: option }} />
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="flex justify-between items-center">
+                                <button
+                                    onClick={handlePrevQuestion}
+                                    disabled={currentIndex === 0}
+                                    className={`flex items-center gap-2 py-3 px-6 rounded-xl font-semibold transition-all ${
+                                        currentIndex === 0
+                                            ? 'opacity-0 cursor-default pointer-events-none'
+                                            : 'bg-white border-2 border-slate-200 text-slate-600 hover:border-blue-300 hover:text-blue-600 active:scale-95'
+                                    }`}
+                                >
+                                    <ArrowLeft size={20} />
+                                    Câu Trước
+                                </button>
+
+                                <button
+                                    disabled={selectedOption === null}
+                                    onClick={handleNextQuestion}
+                                    className={`flex items-center gap-2 py-3 px-8 rounded-xl font-semibold transition-all ${
+                                        selectedOption === null
+                                            ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                            : 'bg-blue-600 hover:bg-blue-700 text-white active:scale-95 shadow-md'
+                                    }`}
+                                >
+                                    {currentIndex === activeTestData.length - 1 ? 'Nộp Bài' : 'Câu Tiếp Theo'}
+                                    <ArrowRight size={20} />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (currentScreen === 'result') {
+                const score = calculateScore();
+                const isGoodScore = score >= (activeTestData.length * 0.7);
+                const score10Scale = ((score / activeTestData.length) * 10).toFixed(1);
+
+                return (
+                    <div className="min-h-screen flex flex-col items-center py-10 p-4 font-sans">
+                        <div className="max-w-4xl w-full">
+                            <div className="bg-white rounded-3xl shadow-xl p-8 text-center mb-10 border border-slate-100 relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-400 to-indigo-500"></div>
+                                <div className={`w-24 h-24 mx-auto rounded-full flex items-center justify-center mb-4 mt-4 ${isGoodScore ? 'bg-green-100 text-green-500' : 'bg-orange-100 text-orange-500'}`}>
+                                    <Award size={48} />
+                                </div>
+                                <h1 className="text-3xl font-bold mb-2 text-slate-800">Kết Quả {activeTest.title}</h1>
+                                <p className="text-slate-500 mb-6">Bạn đã hoàn thành bài thi chuẩn Hải Phòng!</p>
+                                
+                                <div className="flex justify-center items-end gap-6 mb-8">
+                                    <div className="text-center">
+                                        <div className="text-5xl font-extrabold text-blue-600">
+                                            {score} <span className="text-2xl text-slate-400 font-medium">/ {activeTestData.length}</span>
+                                        </div>
+                                        <div className="text-sm font-medium text-slate-400 uppercase tracking-wider mt-2">Câu đúng</div>
+                                    </div>
+                                    <div className="h-16 w-px bg-slate-200"></div>
+                                    <div className="text-center">
+                                        <div className="text-5xl font-extrabold text-indigo-600">
+                                            {score10Scale}
+                                        </div>
+                                        <div className="text-sm font-medium text-slate-400 uppercase tracking-wider mt-2">Điểm (Thang 10)</div>
+                                    </div>
+                                </div>
+
+                                <div className="flex justify-center gap-4 flex-wrap">
+                                    <button onClick={startGame} className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-6 rounded-xl transition-all active:scale-95">
+                                        <RotateCcw size={20} /> Làm lại đề này
+                                    </button>
+                                    <button onClick={goHome} className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-xl transition-all active:scale-95 shadow-md">
+                                        <Home size={20} /> Trở về danh sách
+                                    </button>
+                                </div>
+                            </div>
+
+                            <h2 className="text-2xl font-bold mb-6 px-2 text-slate-800 flex items-center">
+                                <BookOpen className="mr-2 text-blue-600" />
+                                Đánh Giá Chi Tiết & Giải Thích
+                            </h2>
+
+                            <div className="flex flex-col gap-6">
+                                {activeTestData.map((q, idx) => {
+                                    const uAns = userAnswers[idx];
+                                    const isCorrect = uAns === q.correctIndex;
+
+                                    return (
+                                        <div key={idx} className={`bg-white rounded-2xl shadow-sm border-l-8 overflow-hidden transition-all hover:shadow-md ${isCorrect ? 'border-green-500' : 'border-red-500'}`}>
+                                            <div className="p-6 md:p-8">
+                                                <div className="flex items-start gap-4 mb-5">
+                                                    <div className="mt-1 flex-shrink-0">
+                                                        {isCorrect ? <CheckCircle2 className="text-green-500" size={28} /> : <XCircle className="text-red-500" size={28} />}
+                                                    </div>
+                                                    <div className="flex-1">
+                                                        <span className={`inline-block py-1 px-3 rounded-md text-xs font-bold mb-3 ${isCorrect ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                                                            Câu {idx + 1}
+                                                        </span>
+                                                        <h3 
+                                                            className="text-lg font-medium text-slate-800 leading-relaxed"
+                                                            dangerouslySetInnerHTML={{ __html: q.question.replace(/\n/g, '<br/>') }}
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6 pl-11">
+                                                    {q.options.map((opt, optIdx) => {
+                                                        let btnClass = "border-slate-200 text-slate-600 bg-slate-50";
+                                                        if (optIdx === q.correctIndex) {
+                                                            btnClass = "border-green-500 bg-green-50 text-green-700 font-bold shadow-sm";
+                                                        } else if (optIdx === uAns && !isCorrect) {
+                                                            btnClass = "border-red-400 bg-red-50 text-red-700 line-through opacity-70";
+                                                        }
+
+                                                        return (
+                                                            <div key={optIdx} className={`p-4 rounded-xl border-2 flex items-center ${btnClass}`}>
+                                                                {optIdx === q.correctIndex && <CheckCircle2 size={18} className="mr-2 flex-shrink-0 text-green-600" />}
+                                                                {optIdx === uAns && !isCorrect && <XCircle size={18} className="mr-2 flex-shrink-0 text-red-500" />}
+                                                                <span dangerouslySetInnerHTML={{ __html: opt }} />
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+
+                                                <div className="bg-blue-50 border border-blue-100 rounded-xl p-5 ml-11 relative">
+                                                    <div className="absolute top-0 left-0 w-1 h-full bg-blue-400 rounded-l-xl"></div>
+                                                    <p className="text-sm font-bold text-blue-800 mb-2 uppercase tracking-wide">Giải thích chi tiết:</p>
+                                                    <p 
+                                                        className="text-blue-900 leading-relaxed text-[15px]"
+                                                        dangerouslySetInnerHTML={{ __html: q.explanation.replace(/\n/g, '<br/>') }}
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                            
+                            <div className="text-center mt-12 mb-8">
+                                <button onClick={goHome} className="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold py-4 px-10 rounded-xl transition-all active:scale-95 shadow-lg">
+                                    <Home size={20} /> Quay lại trang chủ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return null;
+        }
+
+        // --- RENDER ỨNG DỤNG VÀO THẺ DIV #ROOT ---
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<EnglishQuizApp />);
+    </script>
+</body>
+</html>
